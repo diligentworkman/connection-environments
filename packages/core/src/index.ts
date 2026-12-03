@@ -7,14 +7,12 @@ export interface NodeDefinition {
   id: string;
   extensionId: string;
   label: string;
-  defaultProperties: Record<string, unknown>;
   visual: NodeVisual;
 }
 
 export interface NodeInstance {
   id: string;
   definitionId: string;
-  properties: Record<string, unknown>;
   position: Point;
 }
 

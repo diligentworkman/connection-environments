@@ -1,11 +1,37 @@
-import type { AttemptFailure, AttemptResult, AttemptSuccess } from "./types.js";
+import type {
+  AttemptErrorParameters,
+  AttemptFailure,
+  AttemptResult,
+  AttemptSuccess,
+} from "./types.js";
 
 function attemptValue<T>(value: T): AttemptSuccess<T> {
   return { success: true, value, error: undefined };
 }
 
-function attemptError(error: unknown): AttemptFailure {
-  return { success: false, value: undefined, error };
+function normalizeError(value: unknown): Error {
+  if (value instanceof Error) return value;
+  let message = "Unknown error";
+  try {
+    message =
+      typeof value === "string"
+        ? value
+        : (JSON.stringify(value) ?? String(value));
+  } catch {}
+
+  return new Error(message, { cause: value });
+}
+
+function attemptError(error: AttemptErrorParameters): AttemptFailure {
+  return {
+    success: false,
+    value: undefined,
+    error: new Error(error.message, { cause: error.cause }),
+  };
+}
+
+function attemptErrorInternal(error: unknown): AttemptFailure {
+  return { success: false, value: undefined, error: normalizeError(error) };
 }
 
 async function runAttempt<T>(
@@ -14,7 +40,7 @@ async function runAttempt<T>(
   try {
     return attemptValue(await operation());
   } catch (error) {
-    return attemptError(error);
+    return attemptErrorInternal(error);
   }
 }
 
@@ -25,7 +51,7 @@ function runSynchronousAttempt<T>(
   try {
     return attemptValue(operation());
   } catch (error) {
-    return attemptError(error);
+    return attemptErrorInternal(error);
   }
 }
 

@@ -17,7 +17,6 @@ program
   .option("--dev", "Enable development browser reload", false)
   .action(async (options: StartOptions) => {
     const server = await startServer({ developmentReload: options.dev });
-
     const shutdown = () => {
       if ("closeAllConnections" in server) server.closeAllConnections();
       server.close((error) => {
@@ -27,7 +26,6 @@ program
         }
       });
     };
-
     process.once("SIGINT", shutdown);
     process.once("SIGTERM", shutdown);
   });

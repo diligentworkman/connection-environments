@@ -7,7 +7,12 @@ export type AttemptSuccess<T> = {
 export type AttemptFailure = {
   success: false;
   value: undefined;
-  error: unknown;
+  error: Error;
 };
 
 export type AttemptResult<T> = AttemptSuccess<T> | AttemptFailure;
+
+export type AttemptErrorParameters = {
+  message: string;
+  cause: unknown;
+};

@@ -9,6 +9,9 @@
     "./index.html": "./dist/index.html",
     "./development/index.html": "./dist-dev/index.html"
   },
+  "imports": {
+    "#src/*": "./src/*.ts"
+  },
   "files": [
     "dist"
   ],
@@ -16,19 +19,32 @@
     "dev": "vite build --watch --mode development",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"
+    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json && tsc -p test/tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "devDependencies": {
+    "@shadcn/lint": "^0.2.5",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/svelte": "^5.0.8",
     "@types/node": "^24.19.2",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
     "svelte": "^5.57.2",
     "svelte-check": "^4.7.7",
+    "svelte-eslint-parser": "^1.13.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "vite": "^8.3.4"
+    "vite": "^8.3.4",
+    "vitest": "catalog:"
   },
   "dependencies": {
     "@connection-environments/core": "workspace:*",
+    "@connection-environments/shared": "workspace:*",
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/svelte": "0.1.0-beta.23",
+    "hono": "catalog:",
     "pixi.js": "^8.23.0"
   }
 }

@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light dark;
+
+  --canvas: light-dark(#f4f5f7, #0b0c0f);
+  --surface: light-dark(#ffffff, #121318);
+  --surface-elevated: light-dark(#f8f9fb, #181a21);
+  --border: light-dark(#dcdfe6, #242731);
+  --border-strong: light-dark(#bfc5d2, #363b4a);
+  --foreground: light-dark(#111318, #f3f4f6);
+  --muted-foreground: light-dark(#5b6270, #9ca3af);
+  --accent: light-dark(#2563eb, #91b9ff);
+  --danger: light-dark(#b91c1c, #f87171);
+  --danger-surface: light-dark(#fef2f2, #221216);
+  --danger-border: light-dark(#fca5a5, #5c1c24);
+}
+
+:root[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-color-scheme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-danger-border: var(--danger-border);
+
+  --radius-*: initial;
+  --radius-control: 0.375rem;
+  --radius-panel: 0.5rem;
+
+  --text-*: initial;
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.375rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-icon: 1.25rem;
+  --text-icon--line-height: 1;
+
+  --shadow-*: initial;
+  --shadow-subtle: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  --shadow-floating: 0 2px 6px 0 rgb(0 0 0 / 0.14);
+
+  --spacing: initial;
+  --spacing-0: 0px;
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 0.75rem;
+  --spacing-lg: 1rem;
+  --spacing-panel: 24rem;
+  --spacing-panel-frame: 20rem;
+
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+}

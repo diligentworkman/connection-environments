@@ -2,6 +2,9 @@
   "compilerOptions": {
     "target": "ESNext",
     "module": "NodeNext",
+    "paths": {
+      "#src/*": ["./src/*.ts"]
+    },
     "strict": true,
     "noEmitOnError": true,
     "declaration": true,

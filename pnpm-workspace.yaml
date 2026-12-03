@@ -7,5 +7,6 @@ allowBuilds:
 
 catalog:
   '@vitest/ui': ^5.0.5
+  hono: ^4.13.13
   vitest: ^5.0.5
   zod: ^4.6.7
