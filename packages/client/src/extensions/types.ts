@@ -1,5 +1,5 @@
 import type { ExtensionDescriptor } from "@connection-environments/shared/host-protocol";
-import type { PanelBox } from "#src/ui/types";
+import type { PanelBox } from "#src/ui/index";
 export type { ExtensionDescriptor } from "@connection-environments/shared/host-protocol";
 
 export type ExtensionRegistryLoadReport = {

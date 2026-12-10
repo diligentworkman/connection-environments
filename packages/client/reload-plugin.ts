@@ -3,14 +3,20 @@ import { rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 
+const reloadPluginName = "connection-environments-reload";
+const reloadEventPath = "/__dev/reload";
+const reloadEventName = "reload";
+const reloadRevisionFileName = ".reload-revision";
+const temporaryFileExtension = ".tmp";
+
 export function reloadPlugin(): Plugin {
   let revision = "";
-  let outputDirectory = "";
+  let outputDirectoryPath = "";
 
   return {
-    name: "connection-environments-reload",
+    name: reloadPluginName,
     configResolved(config) {
-      outputDirectory = resolve(config.root, config.build.outDir);
+      outputDirectoryPath = resolve(config.root, config.build.outDir);
     },
     buildStart() {
       revision = randomUUID();
@@ -20,8 +26,8 @@ export function reloadPlugin(): Plugin {
         {
           tag: "script",
           injectTo: "body",
-          children: `const events = new EventSource('/__dev/reload?revision=${revision}');
-events.addEventListener('reload', () => {
+          children: `const events = new EventSource('${reloadEventPath}?revision=${revision}');
+events.addEventListener('${reloadEventName}', () => {
   events.close();
   location.reload();
 });`,
@@ -32,8 +38,8 @@ events.addEventListener('reload', () => {
       order: "post",
       sequential: true,
       async handler() {
-        const markerPath = resolve(outputDirectory, ".reload-revision");
-        const temporaryPath = `${markerPath}.${revision}.tmp`;
+        const markerPath = resolve(outputDirectoryPath, reloadRevisionFileName);
+        const temporaryPath = `${markerPath}.${revision}${temporaryFileExtension}`;
 
         try {
           await writeFile(temporaryPath, revision);

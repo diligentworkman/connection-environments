@@ -2,8 +2,8 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { RuntimeRegistry } from "#src/runtime/index";
-import { createApp } from "#src/web/index";
+import type { RuntimeRegistry } from "#src/runtime/types";
+import { createApp } from "#src/web/app";
 
 let fixtureDirectoryPath: string;
 let clientDirectoryPath: string;

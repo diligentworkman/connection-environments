@@ -26,7 +26,10 @@ export function registerHostnameRouting({
         runtimeExtension,
         appHostname: runtimeRegistry.appHostname,
       },
-      dependencies: nodeJsExtensionAssetDependencies,
+      dependencies: {
+        ...nodeJsExtensionAssetDependencies,
+        logError: console.error,
+      },
     });
   });
 }

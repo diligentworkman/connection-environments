@@ -1,13 +1,14 @@
 import { defineOperation } from "@connection-environments/shared/operation";
 import { getMimeType } from "hono/utils/mime";
-import { web } from "#src/messages/errors";
+import { errorMessages } from "#src/messages/index";
+import {
+  allowedAssetMethods,
+  fallbackContentType,
+  textContentType,
+} from "./constants.js";
 import { readExtensionAsset } from "./read-extension-asset.js";
 import { createResponse } from "./response.js";
 import type { CreateExtensionAssetResponseParameters } from "./types.js";
-
-const allowedAssetMethods = ["GET", "HEAD"];
-const textContentType = "text/plain; charset=utf-8";
-const fallbackContentType = "application/octet-stream";
 
 export const createExtensionAssetResponse = defineOperation(
   async ({
@@ -30,7 +31,7 @@ export const createExtensionAssetResponse = defineOperation(
 
       return createResponse({
         requestMethod: request.method,
-        body: web.extensionAssetMethodNotAllowed,
+        body: errorMessages.web.extensionAssetMethodNotAllowed,
         status: 405,
         headers,
       });
@@ -44,11 +45,11 @@ export const createExtensionAssetResponse = defineOperation(
       dependencies,
     });
     if (!assetReadAttemptResult.success) {
-      console.error(assetReadAttemptResult.error);
+      dependencies.logError?.(assetReadAttemptResult.error);
 
       return createResponse({
         requestMethod: request.method,
-        body: web.extensionAssetRequestFailed,
+        body: errorMessages.web.extensionAssetRequestFailed,
         status: 500,
         headers,
       });
@@ -56,7 +57,7 @@ export const createExtensionAssetResponse = defineOperation(
     if (!assetReadAttemptResult.value) {
       return createResponse({
         requestMethod: request.method,
-        body: web.extensionAssetNotFound,
+        body: errorMessages.web.extensionAssetNotFound,
         status: 404,
         headers,
       });

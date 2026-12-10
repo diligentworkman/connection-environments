@@ -1,12 +1,9 @@
-import type {
-  NodeDefinition,
-  NodeInstance,
-  NodeVisual,
-} from "@connection-environments/core";
+import type { NodeVisual } from "@connection-environments/core";
 import { attempt } from "@connection-environments/shared/error";
 import type { AttemptResult } from "@connection-environments/shared/error";
 import { Container, Graphics, Text } from "pixi.js";
-import { canvas } from "#src/messages/errors";
+import { errorMessages } from "#src/messages/index";
+import type { RenderNodeParameters } from "./types.js";
 
 function renderVisual(visual: NodeVisual): AttemptResult<Container> {
   const container = new Container();
@@ -53,7 +50,8 @@ function renderVisual(visual: NodeVisual): AttemptResult<Container> {
               container.destroy({ children: true });
 
               return attempt.error({
-                message: canvas.unsupportedGraphicsCommand(unsupported),
+                message:
+                  errorMessages.canvas.unsupportedGraphicsCommand(unsupported),
                 cause: unsupported,
               });
             }
@@ -86,7 +84,7 @@ function renderVisual(visual: NodeVisual): AttemptResult<Container> {
         container.destroy({ children: true });
 
         return attempt.error({
-          message: canvas.svgAssetResolutionRequired,
+          message: errorMessages.canvas.svgAssetResolutionRequired,
           cause: element,
         });
       default: {
@@ -94,7 +92,7 @@ function renderVisual(visual: NodeVisual): AttemptResult<Container> {
         container.destroy({ children: true });
 
         return attempt.error({
-          message: canvas.unsupportedVisualElement(unsupported),
+          message: errorMessages.canvas.unsupportedVisualElement(unsupported),
           cause: unsupported,
         });
       }
@@ -104,18 +102,13 @@ function renderVisual(visual: NodeVisual): AttemptResult<Container> {
   return attempt.value(container);
 }
 
-type RenderNodeParameters = {
-  definition: NodeDefinition;
-  instance: NodeInstance;
-};
-
 export function renderNode({
   definition,
   instance,
 }: RenderNodeParameters): AttemptResult<Container> {
   if (instance.definitionId !== definition.id) {
     return attempt.error({
-      message: canvas.mismatchedNodeDefinition(instance.id),
+      message: errorMessages.canvas.mismatchedNodeDefinition(instance.id),
       cause: undefined,
     });
   }

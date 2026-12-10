@@ -14,8 +14,8 @@
   class={[
     "pointer-events-auto rounded-panel border px-md py-sm text-body shadow-subtle",
     variant === "danger"
-      ? "border-danger-border bg-danger-surface text-danger"
-      : "border-border bg-surface text-foreground",
+      ? "border-danger-line bg-danger-surface text-danger"
+      : "border-line bg-surface text-foreground",
   ]}
 >
   {@render children()}

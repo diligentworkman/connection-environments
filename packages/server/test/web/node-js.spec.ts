@@ -2,7 +2,7 @@ import { mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { nodeJsExtensionAssetDependencies } from "#src/web/index";
+import { nodeJsExtensionAssetDependencies } from "#src/web/node-js";
 
 let fixtureDirectoryPath: string;
 let filePath: string;

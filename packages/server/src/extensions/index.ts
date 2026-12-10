@@ -1,10 +1,3 @@
-export type {
-  DiscoverExtensionsParameters,
-  ExtensionDiscoveryReport,
-  ExtensionOperationDependencies,
-  ReadEnabledExtensionsParameters,
-  ResolvedExtension,
-  ResolveExtensionParameters,
-} from "./types.js";
+export { discoverExtensions } from "./discover-extensions.js";
 export { nodeJsExtensionDependencies } from "./node-js.js";
-export { discoverExtensions, readEnabledExtensions, resolveExtension } from "./utils.js";
+export type { ResolvedExtension } from "./types.js";

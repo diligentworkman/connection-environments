@@ -1,103 +1,19 @@
 import {
   clampPanelBox,
   createDefaultPanelBox,
-} from "#src/ui/panel-geometry";
+  defaultPanelDimensions,
+} from "#src/ui/index";
 import type {
   ExtensionDescriptor,
-  ExtensionFrameTab,
   ExtensionPickerTab,
-  ExtensionTab,
   ExtensionWindow,
 } from "./types.js";
 
-const detachedWindowPadding = 16;
-const detachedWindowMinWidth = 280;
-const detachedWindowMinHeight = 200;
-
-function createExtensionFrameTab(
-  extension: ExtensionDescriptor,
-): ExtensionFrameTab {
-  return {
-    id: crypto.randomUUID(),
-    kind: "extension",
-    runtimeId: extension.runtimeId,
-    packageName: extension.packageName,
-    packageVersion: extension.packageVersion,
-    entryUrl: extension.entryUrl,
-  };
-}
-
-function createPickerTab(): ExtensionPickerTab {
+export function createPickerTab(): ExtensionPickerTab {
   return {
     id: crypto.randomUUID(),
     kind: "picker",
   };
-}
-
-export function createInitialExtensionWindows({
-  extensions,
-  viewportWidth,
-  viewportHeight,
-}: {
-  extensions: Array<ExtensionDescriptor>;
-  viewportWidth: number;
-  viewportHeight: number;
-}): Array<ExtensionWindow> {
-  if (extensions.length === 0) {
-    return [];
-  }
-  const tabs: Array<ExtensionTab> = extensions.map(createExtensionFrameTab);
-
-  return [
-    {
-      id: crypto.randomUUID(),
-      box: createDefaultPanelBox({
-        index: 0,
-        viewportWidth,
-        viewportHeight,
-      }),
-      tabs,
-      activeTabId: tabs[0].id,
-    },
-  ];
-}
-
-export function createNewExtensionWindow({
-  windows,
-  viewportWidth,
-  viewportHeight,
-}: {
-  windows: Array<ExtensionWindow>;
-  viewportWidth: number;
-  viewportHeight: number;
-}): { windows: Array<ExtensionWindow>; windowId: string } {
-  const tab = createPickerTab();
-  const windowId = crypto.randomUUID();
-  const nextWindow: ExtensionWindow = {
-    id: windowId,
-    box: createDefaultPanelBox({
-      index: windows.length,
-      viewportWidth,
-      viewportHeight,
-    }),
-    tabs: [tab],
-    activeTabId: tab.id,
-  };
-
-  return {
-    windows: [...windows, nextWindow],
-    windowId,
-  };
-}
-
-export function closeExtensionWindow({
-  windows,
-  windowId,
-}: {
-  windows: Array<ExtensionWindow>;
-  windowId: string;
-}): Array<ExtensionWindow> {
-  return windows.filter((windowItem) => windowItem.id !== windowId);
 }
 
 export function addPickerTabToWindow({
@@ -190,7 +106,6 @@ export function closeWindowTab({
   tabId: string;
 }): Array<ExtensionWindow> {
   const nextWindows: Array<ExtensionWindow> = [];
-
   for (const windowItem of windows) {
     if (windowItem.id !== windowId) {
       nextWindows.push(windowItem);
@@ -306,17 +221,17 @@ export function detachTabAtPosition({
   const detachedBox = clampPanelBox({
     box: {
       x: x - Math.round(baseBox.width / 2),
-      y: y - 16,
+      y: y - defaultPanelDimensions.padding,
       width: baseBox.width,
       height: baseBox.height,
     },
     bounds: {
       width: viewportWidth,
       height: viewportHeight,
-      padding: detachedWindowPadding,
+      padding: defaultPanelDimensions.padding,
     },
-    minWidth: detachedWindowMinWidth,
-    minHeight: detachedWindowMinHeight,
+    minWidth: defaultPanelDimensions.minWidth,
+    minHeight: defaultPanelDimensions.minHeight,
   });
 
   return {

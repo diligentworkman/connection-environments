@@ -30,4 +30,5 @@ export const web = {
     "Timed out waiting for client development build. Run pnpm dev from workspace root to start all watchers.",
   couldNotReadExtensionAsset: (path: string) =>
     `Could not read extension asset ${path}.`,
+  missingDevelopmentBuildRevision: "Missing build revision",
 };

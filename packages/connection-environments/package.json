@@ -1,5 +1,8 @@
 {
   "name": "connection-environments",
+  "publishConfig": {
+    "access": "public"
+  },
   "version": "0.0.1",
   "description": "Connection Environments CLI",
   "type": "module",
@@ -8,7 +11,10 @@
     "node": ">=22.12.0"
   },
   "bin": {
-    "connection-environments": "./dist/cli.js"
+    "connection-environments": "./dist/cli/index.js"
+  },
+  "imports": {
+    "#src/*": "./dist/*.js"
   },
   "files": [
     "dist"
@@ -25,6 +31,7 @@
   },
   "dependencies": {
     "@connection-environments/server": "workspace:*",
+    "@connection-environments/shared": "workspace:*",
     "commander": "^15.0.0"
   }
 }

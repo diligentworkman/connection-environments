@@ -2,7 +2,9 @@
   import { bindDrag, dragThreshold } from "@ui-sdk/core";
   import { onMount, untrack } from "svelte";
   import type { Snippet } from "svelte";
+  import { defaultPanelDimensions } from "./constants.js";
   import { clampPanelBox, computePanelBox } from "./panel-geometry.js";
+  import PanelResizeHandles from "./PanelResizeHandles.svelte";
   import type { PanelBox, PanelHandle } from "./types.js";
 
   type Props = {
@@ -20,14 +22,12 @@
     children: Snippet;
   };
 
-  const viewportPadding = 16;
-
   let {
     title,
     subtitle,
     initialBox,
-    minWidth = 280,
-    minHeight = 200,
+    minWidth = defaultPanelDimensions.minWidth,
+    minHeight = defaultPanelDimensions.minHeight,
     zIndex = 10,
     dataWindowId,
     isDropTarget = false,
@@ -46,7 +46,7 @@
     return {
       width: window.innerWidth,
       height: window.innerHeight,
-      padding: viewportPadding,
+      padding: defaultPanelDimensions.padding,
     };
   }
 
@@ -134,13 +134,13 @@
   onpointerdown={() => onFocus?.()}
   class={[
     "pointer-events-auto fixed flex flex-col overflow-hidden rounded-panel border bg-surface shadow-floating transition-colors",
-    isDropTarget ? "border-accent" : "border-border",
+    isDropTarget ? "border-accent" : "border-line",
   ]}
 >
   <header
     role="presentation"
     onpointerdown={(event) => startInteraction(event, "move")}
-    class="flex cursor-grab items-center justify-between gap-sm border-b border-border bg-surface-elevated px-sm py-xs text-ui select-none active:cursor-grabbing"
+    class="flex cursor-grab items-center justify-between gap-sm border-b border-line bg-surface-elevated px-sm py-xs text-ui select-none active:cursor-grabbing"
   >
     {#if header}
       {@render header()}
@@ -163,44 +163,5 @@
     {/if}
   </div>
 
-  <div
-    aria-hidden="true"
-    onpointerdown={(event) => startInteraction(event, "n")}
-    class="absolute inset-x-sm top-0 h-xs cursor-ns-resize"
-  ></div>
-  <div
-    aria-hidden="true"
-    onpointerdown={(event) => startInteraction(event, "s")}
-    class="absolute inset-x-sm bottom-0 h-xs cursor-ns-resize"
-  ></div>
-  <div
-    aria-hidden="true"
-    onpointerdown={(event) => startInteraction(event, "w")}
-    class="absolute inset-y-sm left-0 w-xs cursor-ew-resize"
-  ></div>
-  <div
-    aria-hidden="true"
-    onpointerdown={(event) => startInteraction(event, "e")}
-    class="absolute inset-y-sm right-0 w-xs cursor-ew-resize"
-  ></div>
-  <div
-    aria-hidden="true"
-    onpointerdown={(event) => startInteraction(event, "nw")}
-    class="absolute top-0 left-0 h-sm w-sm cursor-nwse-resize"
-  ></div>
-  <div
-    aria-hidden="true"
-    onpointerdown={(event) => startInteraction(event, "ne")}
-    class="absolute top-0 right-0 h-sm w-sm cursor-nesw-resize"
-  ></div>
-  <div
-    aria-hidden="true"
-    onpointerdown={(event) => startInteraction(event, "sw")}
-    class="absolute bottom-0 left-0 h-sm w-sm cursor-nesw-resize"
-  ></div>
-  <div
-    aria-hidden="true"
-    onpointerdown={(event) => startInteraction(event, "se")}
-    class="absolute right-0 bottom-0 h-sm w-sm cursor-nwse-resize"
-  ></div>
+  <PanelResizeHandles onResizeStart={startInteraction} />
 </div>

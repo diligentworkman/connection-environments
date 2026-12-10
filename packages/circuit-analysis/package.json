@@ -1,7 +1,12 @@
 {
-  "name": "demo-extension",
-  "private": true,
-  "version": "0.0.0",
+  "name": "@connection-environments/circuit-analysis",
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "version": "0.0.1",
+  "description": "Circuit analysis extension for Connection Environments",
+  "license": "MIT",
   "type": "module",
   "files": ["dist"],
   "connection-environments": {
@@ -13,6 +18,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "prepublishOnly": "pnpm run build",
     "check": "tsc --noEmit",
     "preview": "vite preview"
   },

@@ -1,12 +1,20 @@
 <script lang="ts">
   import { bindDrag, dragThreshold } from "@ui-sdk/core";
   import { onMount } from "svelte";
-  import Alert from "../ui/Alert.svelte";
-  import Panel from "../ui/Panel.svelte";
+  import { infoMessages } from "#src/messages/index";
+  import { Alert, Panel } from "#src/ui/index";
+  import { extensionIframeSandbox } from "./constants.js";
+  import ExtensionPicker from "./ExtensionPicker.svelte";
+  import ExtensionTabBar from "./ExtensionTabBar.svelte";
+  import { loadExtensionRegistry } from "./load-extension-registry.js";
   import {
-    extensionIframeSandbox,
-    loadExtensionRegistry,
-  } from "./index.js";
+    addPickerTabToWindow,
+    assignExtensionToTab,
+    closeWindowTab,
+    detachTabAtPosition,
+    moveTabBetweenWindows,
+    selectWindowTab,
+  } from "./tab-actions.js";
   import type {
     ExtensionDescriptor,
     ExtensionRegistryLoadReport,
@@ -14,16 +22,10 @@
     ExtensionWindow,
   } from "./types.js";
   import {
-    addPickerTabToWindow,
-    assignExtensionToTab,
     closeExtensionWindow,
-    closeWindowTab,
     createInitialExtensionWindows,
     createNewExtensionWindow,
-    detachTabAtPosition,
-    moveTabBetweenWindows,
-    selectWindowTab,
-  } from "./window-state.js";
+  } from "./window-actions.js";
 
   type DraggedTabState = {
     sourceWindowId: string;
@@ -69,7 +71,9 @@
   }
 
   function getTabLabel(tab: ExtensionTab): string {
-    return tab.kind === "extension" ? tab.packageName : "New Tab";
+    return tab.kind === "extension"
+      ? tab.packageName
+      : infoMessages.extensions.newTabLabel;
   }
 
   function findWindowIdAtPoint(x: number, y: number): string | null {
@@ -249,7 +253,7 @@
 
 {#if registryError || entryFailures.length > 0}
   <aside
-    aria-label="Extension errors"
+    aria-label={infoMessages.extensions.errorsRegionLabel}
     class="pointer-events-none fixed top-lg right-lg z-50 flex w-panel max-w-full flex-col gap-md"
   >
     {#if registryError}
@@ -273,7 +277,9 @@
     (tab) => tab.id === windowItem.activeTabId,
   )}
   <Panel
-    title={activeTab ? getTabLabel(activeTab) : "Extensions"}
+    title={activeTab
+      ? getTabLabel(activeTab)
+      : infoMessages.extensions.defaultWindowTitle}
     initialBox={windowItem.box}
     zIndex={getWindowZIndex(windowItem.id)}
     dataWindowId={windowItem.id}
@@ -282,76 +288,16 @@
     onFocus={() => bringToFront(windowItem.id)}
   >
     {#snippet header()}
-      <div
-        role="tablist"
-        aria-label="Extension tabs"
-        class="no-scrollbar flex min-w-0 flex-1 items-center gap-xs overflow-x-auto"
-      >
-        {#each windowItem.tabs as tab, tabIndex (tab.id)}
-          {@const isActive = tab.id === windowItem.activeTabId}
-          {@const duplicateCount =
-            tab.kind === "extension"
-              ? windowItem.tabs.filter(
-                  (item) =>
-                    item.kind === "extension" &&
-                    item.runtimeId === tab.runtimeId,
-                ).length
-              : 0}
-          <div
-            class={[
-              "flex max-w-full shrink-0 items-center gap-xs rounded-control border px-sm py-xs transition-colors",
-              isActive
-                ? "border-border-strong bg-surface text-foreground"
-                : "border-transparent bg-transparent text-muted-foreground hover:text-foreground",
-            ]}
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onpointerdown={(event) =>
-                handleTabPointerDown(event, windowItem.id, tab)}
-              onclick={() => handleSelectTab(windowItem.id, tab.id)}
-              class="cursor-pointer truncate font-medium"
-            >
-              {getTabLabel(tab)}
-              {#if duplicateCount > 1}
-                <span class="font-mono text-muted-foreground">
-                  #{tabIndex + 1}
-                </span>
-              {/if}
-            </button>
-            <button
-              type="button"
-              aria-label={`Close ${getTabLabel(tab)} tab`}
-              onclick={() => handleCloseTab(windowItem.id, tab.id)}
-              class="cursor-pointer text-icon text-muted-foreground transition-colors hover:text-foreground"
-            >
-              ×
-            </button>
-          </div>
-        {/each}
-
-        <button
-          type="button"
-          aria-label="New tab"
-          title="New tab"
-          onclick={() => handleAddTab(windowItem.id)}
-          class="shrink-0 cursor-pointer rounded-control border border-transparent px-sm py-xs text-icon text-muted-foreground transition-colors hover:border-border hover:bg-surface hover:text-foreground"
-        >
-          +
-        </button>
-      </div>
-
-      <button
-        type="button"
-        aria-label="Close window"
-        title="Close window"
-        onclick={() => handleCloseWindow(windowItem.id)}
-        class="shrink-0 cursor-pointer rounded-control border border-transparent px-sm py-xs text-icon text-muted-foreground transition-colors hover:border-danger-border hover:bg-danger-surface hover:text-danger"
-      >
-        ×
-      </button>
+      <ExtensionTabBar
+        tabs={windowItem.tabs}
+        activeTabId={windowItem.activeTabId}
+        onSelectTab={(tabId) => handleSelectTab(windowItem.id, tabId)}
+        onCloseTab={(tabId) => handleCloseTab(windowItem.id, tabId)}
+        onAddTab={() => handleAddTab(windowItem.id)}
+        onCloseWindow={() => handleCloseWindow(windowItem.id)}
+        onTabPointerDown={(event, tab) =>
+          handleTabPointerDown(event, windowItem.id, tab)}
+      />
     {/snippet}
 
     {#each windowItem.tabs as tab (tab.id)}
@@ -367,39 +313,12 @@
           referrerpolicy="no-referrer"
         ></iframe>
       {:else}
-        <div
-          class={[
-            "flex min-h-0 flex-1 flex-col gap-md overflow-y-auto bg-canvas p-lg",
-            tab.id !== windowItem.activeTabId && "hidden",
-          ]}
-        >
-          <p class="text-ui font-medium text-muted-foreground">
-            Choose an extension
-          </p>
-          {#if extensions.length === 0}
-            <p class="text-body text-muted-foreground">
-              No extensions available.
-            </p>
-          {:else}
-            <div class="flex flex-col gap-sm">
-              {#each extensions as extension (extension.runtimeId)}
-                <button
-                  type="button"
-                  onclick={() =>
-                    handleAssignExtension(windowItem.id, tab.id, extension)}
-                  class="flex cursor-pointer items-center justify-between gap-sm rounded-control border border-border bg-surface px-md py-sm text-left transition-colors hover:border-border-strong hover:bg-surface-elevated"
-                >
-                  <span class="truncate text-body font-medium text-foreground">
-                    {extension.packageName}
-                  </span>
-                  <span class="shrink-0 font-mono text-ui text-muted-foreground">
-                    v{extension.packageVersion}
-                  </span>
-                </button>
-              {/each}
-            </div>
-          {/if}
-        </div>
+        <ExtensionPicker
+          {extensions}
+          hidden={tab.id !== windowItem.activeTabId}
+          onSelect={(extension) =>
+            handleAssignExtension(windowItem.id, tab.id, extension)}
+        />
       {/if}
     {/each}
   </Panel>

@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { readExtensionAsset } from "#src/web/index";
+import { readExtensionAsset } from "#src/web/read-extension-asset";
 
 function assetFixture(requestPathname = "/") {
   const assetDirectoryPath = resolve("installed-packages/demo-extension/dist");

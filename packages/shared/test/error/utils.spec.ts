@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attempt, isErrorWithCode } from "#src/error/index";
+import { attempt, isErrorWithCode } from "#src/error/utils";
 
 describe("attempt", () => {
   it("returns resolved value without an error", async () => {

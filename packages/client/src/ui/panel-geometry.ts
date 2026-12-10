@@ -1,14 +1,10 @@
+import { defaultPanelDimensions } from "./constants.js";
 import type {
   ClampPanelBoxParameters,
   ComputePanelBoxParameters,
   CreateDefaultPanelBoxParameters,
   PanelBox,
 } from "./types.js";
-
-const defaultPanelWidth = 384;
-const defaultPanelHeight = 360;
-const defaultPanelPadding = 16;
-const defaultPanelCascadeOffset = 24;
 
 function clamp(value: number, min: number, max: number): number {
   if (max < min) {
@@ -34,7 +30,6 @@ export function computePanelBox({
     minTop + minHeight,
     bounds.height - bounds.padding,
   );
-
   if (handle === "move") {
     const x = clamp(startBox.x + dx, minLeft, maxRight - startBox.width);
     const y = clamp(startBox.y + dy, minTop, maxBottom - startBox.height);
@@ -46,12 +41,10 @@ export function computePanelBox({
       height: startBox.height,
     };
   }
-
   let left = startBox.x;
   let top = startBox.y;
   let right = startBox.x + startBox.width;
   let bottom = startBox.y + startBox.height;
-
   if (handle.includes("w")) {
     left = clamp(startBox.x + dx, minLeft, right - minWidth);
   }
@@ -90,11 +83,7 @@ export function clampPanelBox({
   );
   const width = clamp(box.width, minWidth, availableWidth);
   const height = clamp(box.height, minHeight, availableHeight);
-  const x = clamp(
-    box.x,
-    bounds.padding,
-    bounds.width - bounds.padding - width,
-  );
+  const x = clamp(box.x, bounds.padding, bounds.width - bounds.padding - width);
   const y = clamp(
     box.y,
     bounds.padding,
@@ -108,23 +97,25 @@ export function createDefaultPanelBox({
   index,
   viewportWidth,
   viewportHeight,
-  padding = defaultPanelPadding,
+  padding = defaultPanelDimensions.padding,
 }: CreateDefaultPanelBoxParameters): PanelBox {
-  const availableWidth = Math.max(280, viewportWidth - padding * 2);
-  const availableHeight = Math.max(200, viewportHeight - padding * 2);
-  const width = Math.min(defaultPanelWidth, availableWidth);
-  const height = Math.min(defaultPanelHeight, availableHeight);
-  const offset = index * defaultPanelCascadeOffset;
+  const availableWidth = Math.max(
+    defaultPanelDimensions.minWidth,
+    viewportWidth - padding * 2,
+  );
+  const availableHeight = Math.max(
+    defaultPanelDimensions.minHeight,
+    viewportHeight - padding * 2,
+  );
+  const width = Math.min(defaultPanelDimensions.width, availableWidth);
+  const height = Math.min(defaultPanelDimensions.height, availableHeight);
+  const offset = index * defaultPanelDimensions.cascadeOffset;
   const x = clamp(
     viewportWidth - padding - width - offset,
     padding,
     viewportWidth - padding - width,
   );
-  const y = clamp(
-    padding + offset,
-    padding,
-    viewportHeight - padding - height,
-  );
+  const y = clamp(padding + offset, padding, viewportHeight - padding - height);
 
   return { x, y, width, height };
 }

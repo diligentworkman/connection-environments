@@ -5,13 +5,13 @@
     cycleColorSchemeValue,
     syncColorSchemeAttribute,
   } from "#src/theme/index";
-  import GraphCanvas from "./canvas/GraphCanvas.svelte";
-  import ExtensionFrames from "./extensions/ExtensionFrames.svelte";
-  import Button from "./ui/Button.svelte";
-  import FloatingBar from "./ui/FloatingBar.svelte";
+  import { GraphCanvas } from "./canvas/index.js";
+  import { ExtensionFrames } from "./extensions/index.js";
+  import { infoMessages } from "./messages/index.js";
+  import { Button, FloatingBar } from "./ui/index.js";
 
   let colorSchemeState = $state(colorScheme.get());
-  let extensionFrames: ExtensionFrames;
+  let extensionFrames: ReturnType<typeof ExtensionFrames>;
 
   onMount(() => {
     const currentState = colorScheme.get();
@@ -29,20 +29,26 @@
   }
 </script>
 
-<main aria-label="Graph workspace" class="fixed inset-0 bg-canvas text-left">
+<main
+  aria-label={infoMessages.client.workspaceLabel}
+  class="fixed inset-0 bg-canvas text-left"
+>
   <GraphCanvas />
   <div
     class="pointer-events-none fixed top-lg left-lg z-40 flex items-center gap-sm"
   >
-    <FloatingBar ariaLabel="Workspace controls">
-      <Button onclick={handleCycleTheme} ariaLabel="Switch color theme">
-        Theme: {colorSchemeState.value}
+    <FloatingBar ariaLabel={infoMessages.client.workspaceControlsLabel}>
+      <Button
+        onclick={handleCycleTheme}
+        ariaLabel={infoMessages.client.switchColorThemeLabel}
+      >
+        {infoMessages.client.themeButtonText(colorSchemeState.value)}
       </Button>
       <Button
         onclick={() => extensionFrames.openNewWindow()}
-        ariaLabel="New floating window"
+        ariaLabel={infoMessages.client.newWindowLabel}
       >
-        New Window
+        {infoMessages.client.newWindowButtonText}
       </Button>
     </FloatingBar>
   </div>

@@ -3,6 +3,7 @@ import type {
   AttemptFailure,
   AttemptResult,
   AttemptSuccess,
+  IsErrorWithCodeParameters,
 } from "./types.js";
 
 function attemptValue<T>(value: T): AttemptSuccess<T> {
@@ -10,7 +11,9 @@ function attemptValue<T>(value: T): AttemptSuccess<T> {
 }
 
 function normalizeError(value: unknown): Error {
-  if (value instanceof Error) return value;
+  if (value instanceof Error) {
+    return value;
+  }
   let message = "Unknown error";
   try {
     message =
@@ -64,9 +67,6 @@ export const attempt = Object.assign(runAttempt, {
 export function isErrorWithCode({
   error,
   code,
-}: {
-  error: unknown;
-  code: string;
-}) {
+}: IsErrorWithCodeParameters) {
   return error instanceof Error && "code" in error && error.code === code;
 }

@@ -6,9 +6,9 @@
   import { attempt } from "@connection-environments/shared/error";
   import { Application } from "pixi.js";
   import { onMount } from "svelte";
-  import { renderNode } from "#src/lib/render-node";
-  import { canvas } from "#src/messages/errors";
-  import Alert from "../ui/Alert.svelte";
+  import { renderNode } from "./render-node.js";
+  import { errorMessages } from "#src/messages/index";
+  import { Alert } from "#src/ui/index";
 
   let canvasHost: HTMLDivElement;
   let initializationError = $state<string | null>(null);
@@ -30,7 +30,7 @@
       });
       if (!initAttemptResult.success) {
         if (!disposed) {
-          initializationError = canvas.initializationFailure;
+          initializationError = errorMessages.canvas.initializationFailure;
         }
 
         return;

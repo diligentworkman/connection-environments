@@ -2,28 +2,22 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import {
+  defaultServerPort,
+  developmentClientEntrySpecifier,
+  productionClientEntrySpecifier,
+  serverBindAddress,
+  serverProtocol,
+} from "./constants.js";
+import {
   discoverExtensions,
   nodeJsExtensionDependencies,
 } from "./extensions/index.js";
-import { extensions as extensionInfoMessages } from "./messages/info.js";
+import { infoMessages } from "./messages/index.js";
 import { createRuntimeRegistry } from "./runtime/index.js";
+import type { ServerOptions } from "./types.js";
 import { createApp, waitForClientBuild } from "./web/index.js";
 
-const defaultServerPort = 3000;
-const serverBindAddress = "127.0.0.1";
-const serverProtocol = "http";
-const developmentClientEntrySpecifier =
-  "@connection-environments/client/development/index.html";
-const productionClientEntrySpecifier =
-  "@connection-environments/client/index.html";
-const serverStartedMessage = (serverUrl: string) =>
-  `Server is running on ${serverUrl}`;
-
-export interface ServerOptions {
-  port?: number;
-  developmentReload?: boolean;
-  projectDirectoryPath?: string;
-}
+export type { ServerOptions } from "./types.js";
 
 export async function startServer(options: ServerOptions = {}) {
   const extensionDiscoveryAttemptResult = await discoverExtensions({
@@ -40,7 +34,7 @@ export async function startServer(options: ServerOptions = {}) {
     }
     for (const extension of extensionDiscoveryAttemptResult.value.extensions) {
       console.info(
-        extensionInfoMessages.extensionDiscovered({
+        infoMessages.extensions.extensionDiscovered({
           packageName: extension.packageName,
           packageVersion: extension.packageVersion,
         }),
@@ -86,7 +80,7 @@ export async function startServer(options: ServerOptions = {}) {
     },
     (info) => {
       const serverUrl = `${serverProtocol}://${runtimeRegistry.appHostname}:${info.port}`;
-      console.log(serverStartedMessage(serverUrl));
+      console.info(infoMessages.server.started(serverUrl));
     },
   );
 }

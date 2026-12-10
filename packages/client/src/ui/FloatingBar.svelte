@@ -12,7 +12,7 @@
 <div
   role="toolbar"
   aria-label={ariaLabel}
-  class="pointer-events-auto flex items-center gap-xs rounded-panel border border-border bg-surface px-sm py-xs shadow-floating"
+  class="pointer-events-auto flex items-center gap-xs rounded-panel border border-line bg-surface px-sm py-xs shadow-floating"
 >
   {@render children()}
 </div>

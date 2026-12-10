@@ -6,7 +6,7 @@
   "connection-environments": {
     "environment": {
       "extensions": [
-        "demo-extension"
+        "@connection-environments/circuit-analysis"
       ]
     }
   },
@@ -18,7 +18,7 @@
   "devDependencies": {
     "@types/node": "^26.1.1",
     "connection-environments": "workspace:*",
-    "demo-extension": "workspace:*",
+    "@connection-environments/circuit-analysis": "workspace:*",
     "typescript": "^7.0.2"
   }
 }

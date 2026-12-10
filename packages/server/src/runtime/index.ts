@@ -1,6 +1,2 @@
-export type {
-  CreateRuntimeRegistryParameters,
-  RuntimeExtension,
-  RuntimeRegistry,
-} from "./types.js";
-export { createRuntimeRegistry } from "./utils.js";
+export { createRuntimeRegistry } from "./create-runtime-registry.js";
+export type { RuntimeExtension, RuntimeRegistry } from "./types.js";

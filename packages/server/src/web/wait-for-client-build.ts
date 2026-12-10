@@ -3,17 +3,27 @@ import { resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { attempt, isErrorWithCode } from "@connection-environments/shared/error";
 import type { AttemptResult } from "@connection-environments/shared/error";
-import { web } from "#src/messages/errors";
+import { errorMessages } from "#src/messages/index";
+import {
+  clientBuildPollIntervalMs,
+  clientBuildWaitTimeoutMs,
+  clientIndexFileName,
+  developmentReloadRevisionFileName,
+  textEncoding,
+} from "./constants.js";
 
 export async function waitForClientBuild(
   clientDirectoryPath: string,
 ): Promise<AttemptResult<void>> {
-  const deadline = Date.now() + 60_000;
+  const deadline = Date.now() + clientBuildWaitTimeoutMs;
   while (Date.now() < deadline) {
     const clientBuildReadAttemptResult = await attempt(async () =>
       await Promise.all([
-        readFile(resolve(clientDirectoryPath, "index.html"), "utf8"),
-        readFile(resolve(clientDirectoryPath, ".reload-revision"), "utf8"),
+        readFile(resolve(clientDirectoryPath, clientIndexFileName), textEncoding),
+        readFile(
+          resolve(clientDirectoryPath, developmentReloadRevisionFileName),
+          textEncoding,
+        ),
       ]),
     );
     if (clientBuildReadAttemptResult.success) {
@@ -27,11 +37,11 @@ export async function waitForClientBuild(
     } else if (!isErrorWithCode({ error: clientBuildReadAttemptResult.error, code: "ENOENT" })) {
       return clientBuildReadAttemptResult;
     }
-    await setTimeout(100);
+    await setTimeout(clientBuildPollIntervalMs);
   }
 
   return attempt.error({
-    message: web.clientDevelopmentBuildTimeout,
+    message: errorMessages.web.clientDevelopmentBuildTimeout,
     cause: undefined,
   });
 }

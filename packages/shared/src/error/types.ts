@@ -16,3 +16,8 @@ export type AttemptErrorParameters = {
   message: string;
   cause: unknown;
 };
+
+export type IsErrorWithCodeParameters = {
+  error: unknown;
+  code: string;
+};

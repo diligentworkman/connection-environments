@@ -1,7 +1,7 @@
 import { hc } from "hono/client";
 import { describe, expect, it, vi } from "vitest";
-import { createHostApi } from "#src/host-protocol/index";
-import type { ExtensionDescriptor, HostApi } from "#src/host-protocol/index";
+import { createHostApi } from "#src/host-protocol/create-host-api";
+import type { ExtensionDescriptor, HostApi } from "#src/host-protocol/types";
 
 describe("createHostApi", () => {
   it("passes request origin to listExtensions and returns JSON with security headers", async () => {

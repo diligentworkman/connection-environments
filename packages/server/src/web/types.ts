@@ -20,7 +20,9 @@ export type CreateExtensionAssetResponseParameters = {
     runtimeExtension: RuntimeExtension;
     appHostname: string;
   };
-  dependencies: ExtensionAssetDependencies;
+  dependencies: ExtensionAssetDependencies & {
+    logError?: (error: Error) => void;
+  };
 };
 
 export type RegisterHostnameRoutingParameters = {

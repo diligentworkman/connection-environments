@@ -4,14 +4,14 @@
   --canvas: light-dark(#f4f5f7, #0b0c0f);
   --surface: light-dark(#ffffff, #121318);
   --surface-elevated: light-dark(#f8f9fb, #181a21);
-  --border: light-dark(#dcdfe6, #242731);
-  --border-strong: light-dark(#bfc5d2, #363b4a);
+  --line: light-dark(#dcdfe6, #242731);
+  --line-strong: light-dark(#bfc5d2, #363b4a);
   --foreground: light-dark(#111318, #f3f4f6);
   --muted-foreground: light-dark(#5b6270, #9ca3af);
   --accent: light-dark(#2563eb, #91b9ff);
   --danger: light-dark(#b91c1c, #f87171);
   --danger-surface: light-dark(#fef2f2, #221216);
-  --danger-border: light-dark(#fca5a5, #5c1c24);
+  --danger-line: light-dark(#fca5a5, #5c1c24);
 }
 
 :root[data-color-scheme="light"] {
@@ -26,14 +26,14 @@
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
   --color-danger-surface: var(--danger-surface);
-  --color-danger-border: var(--danger-border);
+  --color-danger-line: var(--danger-line);
 
   --radius-*: initial;
   --radius-control: 0.375rem;

@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { ResolvedExtension } from "#src/extensions/index";
-import { createRuntimeRegistry } from "#src/runtime/index";
+import type { ResolvedExtension } from "#src/extensions/types";
+import { createRuntimeRegistry } from "#src/runtime/create-runtime-registry";
 
 function resolvedExtension({
   packageName = "demo-extension",

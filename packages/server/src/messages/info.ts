@@ -7,3 +7,7 @@ export const extensions = {
     packageVersion: string;
   }) => `Discovered extension ${packageName}@${packageVersion}.`,
 };
+
+export const server = {
+  started: (serverUrl: string) => `Server is running on ${serverUrl}`,
+};
