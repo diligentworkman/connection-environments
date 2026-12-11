@@ -1,11 +1,8 @@
+export type PackageManagerName = "npm" | "pnpm" | "yarn" | "bun";
+
 export type StartOptions = {
   dev: boolean;
   port?: string;
-};
-
-export type PackageManagerCommand = {
-  command: string;
-  args: string[];
 };
 
 export type AddExtensionParameters = {
@@ -13,15 +10,10 @@ export type AddExtensionParameters = {
   projectDirectoryPath: string;
 };
 
-export type RunInstallParameters = {
-  command: string;
-  args: string[];
+export type InstallPackagesParameters = {
+  packageManager: PackageManagerName;
+  packages: readonly string[];
   cwd: string;
-};
-
-export type InitProjectResult = {
-  manifestPath: string;
-  created: boolean;
 };
 
 export type AddExtensionResult = {

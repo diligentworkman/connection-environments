@@ -1,23 +1,16 @@
-import { spawn } from "node:child_process";
-import { access } from "node:fs/promises";
 import { resolve } from "node:path";
 import { attempt, type AttemptResult } from "@connection-environments/shared/error";
 import { errorMessages } from "#src/messages/index";
-import {
-  defaultPackageManager,
-  lockfilePackageManagers,
-  manifestFileName,
-} from "./constants.js";
+import { manifestFileName } from "./constants.js";
 import {
   ensureExtensionsList,
   readManifest,
   writeManifest,
 } from "./manifest.js";
+import { detectPackageManager, installPackages } from "./package-manager.js";
 import type {
   AddExtensionParameters,
   AddExtensionResult,
-  PackageManagerCommand,
-  RunInstallParameters,
 } from "./types.js";
 
 /** Extracts the npm package name from an npm package specifier. */
@@ -69,60 +62,6 @@ export function extractPackageName(
   return attempt.value(packageName);
 }
 
-async function detectPackageManager(
-  projectDirectoryPath: string,
-): Promise<PackageManagerCommand> {
-  for (const candidate of lockfilePackageManagers) {
-    const lockfileAttemptResult = await attempt(() =>
-      access(resolve(projectDirectoryPath, candidate.lockfile)),
-    );
-    if (lockfileAttemptResult.success) {
-      return {
-        command: candidate.command,
-        args: [...candidate.args],
-      };
-    }
-  }
-  return {
-    command: defaultPackageManager.command,
-    args: [...defaultPackageManager.args],
-  };
-}
-
-async function runInstall({
-  command,
-  args,
-  cwd,
-}: RunInstallParameters): Promise<AttemptResult<void>> {
-  return new Promise((resolvePromise) => {
-    const child = spawn(command, args, { cwd, stdio: "inherit" });
-    child.on("error", (error) => {
-      resolvePromise(
-        attempt.error({
-          message: errorMessages.cli.packageInstallFailed(
-            args.at(-1) ?? command,
-          ),
-          cause: error,
-        }),
-      );
-    });
-    child.on("exit", (code) => {
-      if (code === 0) {
-        resolvePromise(attempt.value(undefined));
-        return;
-      }
-      resolvePromise(
-        attempt.error({
-          message: errorMessages.cli.packageInstallFailed(
-            args.at(-1) ?? command,
-          ),
-          cause: code,
-        }),
-      );
-    });
-  });
-}
-
 /** Installs an extension package and enables it in `package.json`. */
 export async function addExtension({
   packageSpecifier,
@@ -141,9 +80,9 @@ export async function addExtension({
   }
 
   const packageManager = await detectPackageManager(projectDirectoryPath);
-  const installAttemptResult = await runInstall({
-    command: packageManager.command,
-    args: [...packageManager.args, packageSpecifier],
+  const installAttemptResult = await installPackages({
+    packageManager,
+    packages: [packageSpecifier],
     cwd: projectDirectoryPath,
   });
   if (!installAttemptResult.success) {

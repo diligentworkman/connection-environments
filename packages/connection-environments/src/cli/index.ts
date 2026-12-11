@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import { resolve } from "node:path";
 import { startServer } from "@connection-environments/server";
 import { attempt, type AttemptResult } from "@connection-environments/shared/error";
 import { Command } from "commander";
@@ -15,7 +14,6 @@ import {
   options,
   shutdownSignals,
 } from "./constants.js";
-import { initProject } from "./init-project.js";
 import type { StartOptions } from "./types.js";
 
 function parsePort(rawPort: string): AttemptResult<number> {
@@ -33,22 +31,6 @@ function parsePort(rawPort: string): AttemptResult<number> {
 const program = new Command()
   .name(name)
   .description(infoMessages.cli.description);
-
-program
-  .command(commands.init)
-  .description(infoMessages.cli.initDescription)
-  .argument(
-    commandArguments.initDirectory,
-    infoMessages.cli.initDirectoryArgumentDescription,
-  )
-  .action(async (directory?: string) => {
-    const projectDirectoryPath = resolve(directory ?? process.cwd());
-    const initAttemptResult = await initProject(projectDirectoryPath);
-    if (!initAttemptResult.success) {
-      throw initAttemptResult.error;
-    }
-    console.info(infoMessages.cli.projectInitialized(initAttemptResult.value));
-  });
 
 program
   .command(commands.add)

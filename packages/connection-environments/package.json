@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Connection Environments CLI",
   "type": "module",
   "license": "MIT",
@@ -22,8 +22,7 @@
   "scripts": {
     "dev": "tsc --watch",
     "build": "tsc",
-    "check": "tsc --noEmit",
-    "prepublishOnly": "pnpm run build"
+    "check": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
