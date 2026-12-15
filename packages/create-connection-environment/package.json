@@ -21,7 +21,8 @@
   ],
   "devDependencies": {
     "@types/node": "^26.1.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "catalog:"
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
@@ -31,6 +32,7 @@
   "scripts": {
     "dev": "tsc --watch",
     "build": "tsc",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit && tsc -p test/tsconfig.json",
+    "test": "vitest run"
   }
 }
