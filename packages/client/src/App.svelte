@@ -1,14 +1,20 @@
 <script lang="ts">
+  import {
+    createGraphSession,
+  } from "@connection-environments/core/graph-session";
   import { onMount } from "svelte";
   import {
     colorScheme,
     cycleColorSchemeValue,
     syncColorSchemeAttribute,
   } from "#src/theme/index";
-  import { GraphCanvas } from "./canvas/index.js";
+  import { GraphCanvas, seedPreviewNodes } from "./canvas/index.js";
   import { ExtensionFrames } from "./extensions/index.js";
   import { infoMessages } from "./messages.js";
   import { Button, FloatingBar } from "./ui/index.js";
+
+  const graphSession = createGraphSession();
+  seedPreviewNodes(graphSession);
 
   let colorSchemeState = $state(colorScheme.get());
   let extensionFrames: ReturnType<typeof ExtensionFrames>;
@@ -33,7 +39,7 @@
   aria-label={infoMessages.workspaceLabel}
   class="fixed inset-0 bg-canvas text-left"
 >
-  <GraphCanvas />
+  <GraphCanvas {graphSession} />
   <div
     class="pointer-events-none fixed top-lg left-lg z-40 flex items-center gap-sm"
   >

@@ -1,102 +1,94 @@
 <script lang="ts">
-  import type {
-    NodeDefinition,
-    NodeInstance,
-  } from "@connection-environments/core/graph";
-  import { attempt } from "@connection-environments/shared/error";
-  import { Application } from "pixi.js";
+  import type { GraphSession } from "@connection-environments/core/graph-session";
   import { onMount } from "svelte";
-  import { renderNode } from "./render-node.js";
-  import { errorMessages } from "./messages.js";
   import { Alert } from "#src/ui/index";
+  import { bindCanvasInteractions } from "./bind-canvas-interactions.js";
+  import { createCanvasScene } from "./create-canvas-scene.js";
+  import type { CanvasCursorState } from "./types.js";
+  import { createDefaultViewport } from "./viewport.js";
+
+  type Props = {
+    graphSession: GraphSession;
+  };
+
+  let { graphSession }: Props = $props();
 
   let canvasHost: HTMLDivElement;
   let initializationError = $state<string | null>(null);
+  let cursorState = $state<CanvasCursorState>({
+    isSpacePressed: false,
+    isPanning: false,
+  });
 
   onMount(() => {
-    const application = new Application();
-    let disposed = false;
-    let initialized = false;
+    const scene = createCanvasScene();
+    const initialViewport = createDefaultViewport();
+    let sceneReady = false;
 
-    async function initializeCanvas() {
-      const initAttemptResult = await attempt(async () => {
-        await application.init({
-          resizeTo: window,
-          backgroundAlpha: 0,
-          antialias: true,
-          autoDensity: true,
-          resolution: window.devicePixelRatio || 1,
+    const unsubscribeSession = graphSession.subscribe((event) => {
+      if (!sceneReady) {
+        return;
+      }
+      if (event.kind === "selectionChanged") {
+        scene.syncSelection(graphSession);
+      } else {
+        const syncAttemptResult = scene.syncGraph({
+          graphSession,
+          rebuildAll: event.kind === "definitionsChanged",
         });
+        if (!syncAttemptResult.success) {
+          initializationError = syncAttemptResult.error.message;
+        }
+      }
+    });
+
+    const unbindInteractions = bindCanvasInteractions({
+      host: canvasHost,
+      graphSession,
+      scene,
+      initialViewport,
+      isReady: () => sceneReady,
+      onCursorChange: (nextState) => {
+        cursorState = nextState;
+      },
+    });
+
+    async function initialize() {
+      const initAttemptResult = await scene.init({
+        host: canvasHost,
+        graphSession,
+        initialViewport,
       });
       if (!initAttemptResult.success) {
-        if (!disposed) {
-          initializationError = errorMessages.initializationFailure;
-        }
+        initializationError = initAttemptResult.error.message;
 
         return;
       }
-      initialized = true;
-      if (disposed) {
-        application.destroy({ removeView: true }, { children: true });
-
-        return;
-      }
-      const definition: NodeDefinition = {
-        id: "host-preview:node",
-        extensionId: "host-preview",
-        label: "Preview node",
-        visual: {
-          elements: [
-            {
-              kind: "graphics",
-              commands: [
-                { kind: "rect", x: 0, y: 0, width: 180, height: 80 },
-                { kind: "fill", color: 0x293345, alpha: 1 },
-                { kind: "stroke", color: 0x91b9ff, alpha: 1, width: 2 },
-              ],
-            },
-            {
-              kind: "text",
-              text: "Preview node",
-              x: 16,
-              y: 26,
-              style: {
-                fontFamily: "sans-serif",
-                fontSize: 20,
-                fill: 0xf3f4f6,
-              },
-            },
-          ],
-        },
-      };
-      const instance: NodeInstance = {
-        id: "preview-node-1",
-        definitionId: definition.id,
-        position: { x: 80, y: 80 },
-      };
-      const nodeRenderAttemptResult = renderNode({ definition, instance });
-      if (!nodeRenderAttemptResult.success) {
-        initializationError = nodeRenderAttemptResult.error.message;
-
-        return;
-      }
-      application.stage.addChild(nodeRenderAttemptResult.value);
-      canvasHost.appendChild(application.canvas);
+      sceneReady = true;
     }
-    void initializeCanvas();
+    void initialize();
 
     return () => {
-      disposed = true;
-      if (initialized) {
-        application.destroy({ removeView: true }, { children: true });
-      }
+      unsubscribeSession();
+      unbindInteractions();
+      scene.destroy();
     };
   });
 </script>
 
-<div class="h-full w-full" bind:this={canvasHost}></div>
+<div
+  bind:this={canvasHost}
+  class={[
+    "h-full w-full touch-none select-none",
+    cursorState.isPanning
+      ? "cursor-grabbing"
+      : cursorState.isSpacePressed
+        ? "cursor-grab"
+        : "cursor-default",
+  ]}
+></div>
 {#if initializationError}
-  <div class="pointer-events-none fixed bottom-lg left-lg">
+  <div class="pointer-events-none fixed bottom-lg left-lg z-40">
     <Alert>{initializationError}</Alert>
   </div>
 {/if}
