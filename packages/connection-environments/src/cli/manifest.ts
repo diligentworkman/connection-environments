@@ -4,7 +4,7 @@ import {
   type AttemptResult,
   isErrorWithCode,
 } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import { manifestEncoding } from "./constants.js";
 
 export function isPlainObject(
@@ -23,12 +23,12 @@ export async function readManifest(
   if (!readAttemptResult.success) {
     if (isErrorWithCode({ error: readAttemptResult.error, code: "ENOENT" })) {
       return attempt.error({
-        message: errorMessages.cli.missingPackageManifest(manifestPath),
+        message: errorMessages.missingPackageManifest(manifestPath),
         cause: readAttemptResult.error,
       });
     }
     return attempt.error({
-      message: errorMessages.cli.invalidPackageManifest(manifestPath),
+      message: errorMessages.invalidPackageManifest(manifestPath),
       cause: readAttemptResult.error,
     });
   }
@@ -38,7 +38,7 @@ export async function readManifest(
   );
   if (!parseAttemptResult.success || !isPlainObject(parseAttemptResult.value)) {
     return attempt.error({
-      message: errorMessages.cli.invalidPackageManifest(manifestPath),
+      message: errorMessages.invalidPackageManifest(manifestPath),
       cause: parseAttemptResult.success ? undefined : parseAttemptResult.error,
     });
   }

@@ -6,7 +6,7 @@ import {
 } from "@connection-environments/shared/host-protocol";
 import { defineOperation } from "@connection-environments/shared/operation";
 import { createHostApiClient } from "#src/host-api/index";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import { supportedEntryProtocols } from "./constants.js";
 import { extensionRuntimeIdSchema } from "./schemas.js";
 import type {
@@ -32,7 +32,7 @@ export const loadExtensionRegistry = defineOperation(
         const response = await hostApiClient.api.extensions.$get();
         if (!response.ok) {
           throw new Error(
-            errorMessages.extensions.registryHttpFailure(response.status),
+            errorMessages.registryHttpFailure(response.status),
           );
         }
 
@@ -41,7 +41,7 @@ export const loadExtensionRegistry = defineOperation(
     );
     if (!registryReadAttemptResult.success) {
       return attempt.error({
-        message: errorMessages.extensions.registryLoadFailure,
+        message: errorMessages.registryLoadFailure,
         cause: registryReadAttemptResult.error,
       });
     }
@@ -51,7 +51,7 @@ export const loadExtensionRegistry = defineOperation(
       );
     if (!registryValidationAttemptResult.success) {
       return attempt.error({
-        message: errorMessages.extensions.invalidRegistryResponse,
+        message: errorMessages.invalidRegistryResponse,
         cause: registryValidationAttemptResult.error,
       });
     }
@@ -79,7 +79,7 @@ export const loadExtensionRegistry = defineOperation(
         report.failures.push({
           entryIndex,
           error: new Error(
-            errorMessages.extensions.invalidExtensionDescriptor(entryIndex),
+            errorMessages.invalidExtensionDescriptor(entryIndex),
             {
               cause: descriptorAttemptResult.error,
             },
@@ -93,7 +93,7 @@ export const loadExtensionRegistry = defineOperation(
         report.failures.push({
           entryIndex,
           error: new Error(
-            errorMessages.extensions.duplicateRuntimeId(runtimeId),
+            errorMessages.duplicateRuntimeId(runtimeId),
           ),
         });
         continue;
@@ -111,7 +111,7 @@ export const loadExtensionRegistry = defineOperation(
         report.failures.push({
           entryIndex,
           error: new Error(
-            errorMessages.extensions.invalidEntryUrl(extension.packageName),
+            errorMessages.invalidEntryUrl(extension.packageName),
           ),
         });
         continue;

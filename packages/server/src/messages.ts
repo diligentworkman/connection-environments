@@ -1,4 +1,4 @@
-export const extensions = {
+export const infoMessages = {
   extensionDiscovered: ({
     packageName,
     packageVersion,
@@ -6,8 +6,5 @@ export const extensions = {
     packageName: string;
     packageVersion: string;
   }) => `Discovered extension ${packageName}@${packageVersion}.`,
-};
-
-export const server = {
   started: (serverUrl: string) => `Server is running on ${serverUrl}`,
 };

@@ -12,7 +12,7 @@ import {
   discoverExtensions,
   nodeJsExtensionDependencies,
 } from "./extensions/index.js";
-import { infoMessages } from "./messages/index.js";
+import { infoMessages } from "./messages.js";
 import { createRuntimeRegistry } from "./runtime/index.js";
 import type { ServerOptions } from "./types.js";
 import { createApp, waitForClientBuild } from "./web/index.js";
@@ -34,7 +34,7 @@ export async function startServer(options: ServerOptions = {}) {
     }
     for (const extension of extensionDiscoveryAttemptResult.value.extensions) {
       console.info(
-        infoMessages.extensions.extensionDiscovered({
+        infoMessages.extensionDiscovered({
           packageName: extension.packageName,
           packageVersion: extension.packageVersion,
         }),
@@ -80,7 +80,7 @@ export async function startServer(options: ServerOptions = {}) {
     },
     (info) => {
       const serverUrl = `${serverProtocol}://${runtimeRegistry.appHostname}:${info.port}`;
-      console.info(infoMessages.server.started(serverUrl));
+      console.info(infoMessages.started(serverUrl));
     },
   );
 }

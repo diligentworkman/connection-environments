@@ -2,13 +2,17 @@ import {
   attempt,
   type AttemptResult,
 } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
-import type { NodeInstance } from "#src/types";
+import { errorMessages } from "./messages.js";
 import type {
   AppliedGraphOperation,
   ApplyAddNodesParameters,
+  NodeInstance,
 } from "./types.js";
-import { cloneNodeInstance, isFinitePoint } from "./utils.js";
+import {
+  cloneNodeInstance,
+  isFinitePoint,
+  validateIdentifier,
+} from "./utils.js";
 
 export function applyAddNodes({
   definitions,
@@ -25,34 +29,36 @@ export function applyAddNodes({
   const seenIds = new Set<string>();
   const validatedNodes: NodeInstance[] = [];
   for (const node of operation.nodes) {
-    if (node.id.trim().length === 0) {
-      return attempt.error({
-        message: errorMessages.graph.emptyNodeId,
-        cause: undefined,
-      });
+    const idValidationAttemptResult = validateIdentifier({
+      value: node.id,
+      emptyMessage: errorMessages.emptyNodeId,
+      untrimmedMessage: errorMessages.untrimmedNodeId,
+    });
+    if (!idValidationAttemptResult.success) {
+      return idValidationAttemptResult;
     }
     if (seenIds.has(node.id)) {
       return attempt.error({
-        message: errorMessages.graph.duplicateNodeIdInBatch(node.id),
+        message: errorMessages.duplicateNodeIdInBatch(node.id),
         cause: undefined,
       });
     }
     seenIds.add(node.id);
     if (nodes.has(node.id)) {
       return attempt.error({
-        message: errorMessages.graph.duplicateNodeId(node.id),
+        message: errorMessages.duplicateNodeId(node.id),
         cause: undefined,
       });
     }
     if (!definitions.has(node.definitionId)) {
       return attempt.error({
-        message: errorMessages.graph.unknownDefinitionId(node.definitionId),
+        message: errorMessages.unknownDefinitionId(node.definitionId),
         cause: undefined,
       });
     }
     if (!isFinitePoint(node.position)) {
       return attempt.error({
-        message: errorMessages.graph.invalidNodePosition(node.id),
+        message: errorMessages.invalidNodePosition(node.id),
         cause: undefined,
       });
     }

@@ -6,8 +6,6 @@
     "access": "public"
   },
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "imports": {
     "#src/*": "./dist/*.js"
   },
@@ -23,9 +21,17 @@
     "dist"
   ],
   "exports": {
-    ".": {
-      "default": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+    "./graph": {
+      "types": "./dist/graph/index.d.ts",
+      "import": "./dist/graph/index.js"
+    },
+    "./history": {
+      "types": "./dist/history/index.d.ts",
+      "import": "./dist/history/index.js"
+    },
+    "./graph-session": {
+      "types": "./dist/graph-session/index.d.ts",
+      "import": "./dist/graph-session/index.js"
     }
   },
   "dependencies": {

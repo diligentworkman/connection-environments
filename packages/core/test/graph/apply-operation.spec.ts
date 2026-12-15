@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyGraphOperation } from "#src/graph/apply-operation";
-import type { NodeDefinition, NodeInstance } from "#src/types";
+import type { NodeDefinition, NodeInstance } from "#src/graph/types";
 
 function createGraphState() {
   const definition: NodeDefinition = {

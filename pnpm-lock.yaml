@@ -10,8 +10,8 @@ catalogs:
       specifier: ^5.0.5
       version: 5.0.5
     hono:
-      specifier: ^4.13.13
-      version: 4.13.13
+      specifier: ^5.0.2
+      version: 5.0.3
     vitest:
       specifier: ^5.0.5
       version: 5.0.5
@@ -82,7 +82,7 @@ importers:
         version: 0.1.0-beta.23(@ui-sdk/core@0.1.0-beta.23)(svelte@5.57.2(@typescript-eslint/types@8.74.0))
       hono:
         specifier: 'catalog:'
-        version: 4.13.13
+        version: 5.0.3
       pixi.js:
         specifier: ^8.23.0
         version: 8.23.0
@@ -193,11 +193,11 @@ importers:
         specifier: workspace:*
         version: link:../shared
       '@hono/node-server':
-        specifier: ^2.1.3
-        version: 2.1.5(hono@4.13.13)
+        specifier: ^2.1.11
+        version: 2.1.12(hono@5.0.3)
       hono:
         specifier: 'catalog:'
-        version: 4.13.13
+        version: 5.0.3
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -216,7 +216,7 @@ importers:
     dependencies:
       hono:
         specifier: 'catalog:'
-        version: 4.13.13
+        version: 5.0.3
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -503,8 +503,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@hono/node-server@2.1.5':
-    resolution: {integrity: sha512-MgP/I06GdvsilDspMk/qmRzpk8LOUStP6jFAbSRi40W09DhoyUn+Mj7eyKICPqeYKybOjVFLVIAQzvu1bfIa7Q==}
+  '@hono/node-server@2.1.12':
+    resolution: {integrity: sha512-OgjlUO5pFUPNRYfymDdtefyUZyzD8cEf5PspbyL/zypoJpQnJVpkllrVA52JUhIM4te4f7atommq9hqij4MqHQ==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -1416,9 +1416,9 @@ packages:
     resolution: {integrity: sha512-iZyKG96/JwPz1N55vj2Ie2vXbhu440zfUfJvSwEqEbeLluk7NnapfGqa7LH0mOsnDxTF85Mx8/dyR6HfqcbmbQ==}
     engines: {node: '>=20'}
 
-  hono@4.13.13:
-    resolution: {integrity: sha512-CQ46U0ZkAGmbT/4UxdzzGJpacP2IeKgY4a5/tOI9AABbpOMfK739wfDXmv1usCk+3RkKj1hQy4/fjhiwa2xlrA==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.3:
+    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+    engines: {node: '>=22.12.0'}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -2187,9 +2187,9 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@hono/node-server@2.1.5(hono@4.13.13)':
+  '@hono/node-server@2.1.12(hono@5.0.3)':
     dependencies:
-      hono: 4.13.13
+      hono: 5.0.3
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -2926,7 +2926,7 @@ snapshots:
     dependencies:
       hookified: 1.15.1
 
-  hono@4.13.13: {}
+  hono@5.0.3: {}
 
   hookified@1.15.1: {}
 

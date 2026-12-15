@@ -1,6 +1,6 @@
 import { defineOperation } from "@connection-environments/shared/operation";
 import { getMimeType } from "hono/utils/mime";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import {
   allowedAssetMethods,
   fallbackContentType,
@@ -31,7 +31,7 @@ export const createExtensionAssetResponse = defineOperation(
 
       return createResponse({
         requestMethod: request.method,
-        body: errorMessages.web.extensionAssetMethodNotAllowed,
+        body: errorMessages.extensionAssetMethodNotAllowed,
         status: 405,
         headers,
       });
@@ -49,7 +49,7 @@ export const createExtensionAssetResponse = defineOperation(
 
       return createResponse({
         requestMethod: request.method,
-        body: errorMessages.web.extensionAssetRequestFailed,
+        body: errorMessages.extensionAssetRequestFailed,
         status: 500,
         headers,
       });
@@ -57,7 +57,7 @@ export const createExtensionAssetResponse = defineOperation(
     if (!assetReadAttemptResult.value) {
       return createResponse({
         requestMethod: request.method,
-        body: errorMessages.web.extensionAssetNotFound,
+        body: errorMessages.extensionAssetNotFound,
         status: 404,
         headers,
       });

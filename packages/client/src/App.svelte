@@ -7,7 +7,7 @@
   } from "#src/theme/index";
   import { GraphCanvas } from "./canvas/index.js";
   import { ExtensionFrames } from "./extensions/index.js";
-  import { infoMessages } from "./messages/index.js";
+  import { infoMessages } from "./messages.js";
   import { Button, FloatingBar } from "./ui/index.js";
 
   let colorSchemeState = $state(colorScheme.get());
@@ -30,25 +30,25 @@
 </script>
 
 <main
-  aria-label={infoMessages.client.workspaceLabel}
+  aria-label={infoMessages.workspaceLabel}
   class="fixed inset-0 bg-canvas text-left"
 >
   <GraphCanvas />
   <div
     class="pointer-events-none fixed top-lg left-lg z-40 flex items-center gap-sm"
   >
-    <FloatingBar ariaLabel={infoMessages.client.workspaceControlsLabel}>
+    <FloatingBar ariaLabel={infoMessages.workspaceControlsLabel}>
       <Button
         onclick={handleCycleTheme}
-        ariaLabel={infoMessages.client.switchColorThemeLabel}
+        ariaLabel={infoMessages.switchColorThemeLabel}
       >
-        {infoMessages.client.themeButtonText(colorSchemeState.value)}
+        {infoMessages.themeButtonText(colorSchemeState.value)}
       </Button>
       <Button
         onclick={() => extensionFrames.openNewWindow()}
-        ariaLabel={infoMessages.client.newWindowLabel}
+        ariaLabel={infoMessages.newWindowLabel}
       >
-        {infoMessages.client.newWindowButtonText}
+        {infoMessages.newWindowButtonText}
       </Button>
     </FloatingBar>
   </div>

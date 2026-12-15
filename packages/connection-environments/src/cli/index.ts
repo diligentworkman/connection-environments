@@ -3,7 +3,7 @@
 import { startServer } from "@connection-environments/server";
 import { attempt, type AttemptResult } from "@connection-environments/shared/error";
 import { Command } from "commander";
-import { errorMessages, infoMessages } from "#src/messages/index";
+import { errorMessages, infoMessages } from "./messages.js";
 import { addExtension } from "./add-extension.js";
 import {
   commandArguments,
@@ -21,7 +21,7 @@ function parsePort(rawPort: string): AttemptResult<number> {
   const port = Number(trimmed);
   if (!/^\d+$/.test(trimmed) || !Number.isInteger(port) || port < minPort || port > maxPort) {
     return attempt.error({
-      message: errorMessages.cli.invalidPort(rawPort),
+      message: errorMessages.invalidPort(rawPort),
       cause: undefined,
     });
   }
@@ -30,14 +30,14 @@ function parsePort(rawPort: string): AttemptResult<number> {
 
 const program = new Command()
   .name(name)
-  .description(infoMessages.cli.description);
+  .description(infoMessages.description);
 
 program
   .command(commands.add)
-  .description(infoMessages.cli.addDescription)
+  .description(infoMessages.addDescription)
   .argument(
     commandArguments.addPackage,
-    infoMessages.cli.addPackageArgumentDescription,
+    infoMessages.addPackageArgumentDescription,
   )
   .action(async (packageSpecifier: string) => {
     const addAttemptResult = await addExtension({
@@ -49,18 +49,18 @@ program
     }
     console.info(
       addAttemptResult.value.alreadyEnabled
-        ? infoMessages.cli.extensionAlreadyEnabled(
+        ? infoMessages.extensionAlreadyEnabled(
             addAttemptResult.value.packageName,
           )
-        : infoMessages.cli.extensionAdded(addAttemptResult.value.packageName),
+        : infoMessages.extensionAdded(addAttemptResult.value.packageName),
     );
   });
 
 program
   .command(commands.start)
-  .description(infoMessages.cli.startDescription)
-  .option(options.dev, infoMessages.cli.devOptionDescription, false)
-  .option(options.port, infoMessages.cli.portOptionDescription)
+  .description(infoMessages.startDescription)
+  .option(options.dev, infoMessages.devOptionDescription, false)
+  .option(options.port, infoMessages.portOptionDescription)
   .action(async (startOptions: StartOptions) => {
     let port: number | undefined;
     if (startOptions.port !== undefined) {

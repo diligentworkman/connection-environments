@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { infoMessages } from "#src/messages/index";
+  import { infoMessages } from "./messages.js";
   import type { ExtensionTab } from "./types.js";
+  import { getTabLabel } from "./utils.js";
 
   type Props = {
     tabs: Array<ExtensionTab>;
@@ -24,17 +25,11 @@
     onCloseWindow,
     onTabPointerDown,
   }: Props = $props();
-
-  function getTabLabel(tab: ExtensionTab): string {
-    return tab.kind === "extension"
-      ? tab.packageName
-      : infoMessages.extensions.newTabLabel;
-  }
 </script>
 
 <div
   role="tablist"
-  aria-label={infoMessages.extensions.tabsListLabel}
+  aria-label={infoMessages.tabsListLabel}
   class="no-scrollbar flex min-w-0 flex-1 items-center gap-xs overflow-x-auto"
 >
   {#each tabs as tab, tabIndex (tab.id)}
@@ -71,7 +66,7 @@
       </button>
       <button
         type="button"
-        aria-label={infoMessages.extensions.closeTabLabel(getTabLabel(tab))}
+        aria-label={infoMessages.closeTabLabel(getTabLabel(tab))}
         onclick={() => onCloseTab(tab.id)}
         class="cursor-pointer text-icon text-muted-foreground transition-colors hover:text-foreground"
       >
@@ -82,8 +77,8 @@
 
   <button
     type="button"
-    aria-label={infoMessages.extensions.newTabLabel}
-    title={infoMessages.extensions.newTabLabel}
+    aria-label={infoMessages.newTabLabel}
+    title={infoMessages.newTabLabel}
     onclick={onAddTab}
     class="shrink-0 cursor-pointer rounded-control border border-transparent px-sm py-xs text-icon text-muted-foreground transition-colors hover:border-line hover:bg-surface hover:text-foreground"
   >
@@ -93,8 +88,8 @@
 
 <button
   type="button"
-  aria-label={infoMessages.extensions.closeWindowLabel}
-  title={infoMessages.extensions.closeWindowLabel}
+  aria-label={infoMessages.closeWindowLabel}
+  title={infoMessages.closeWindowLabel}
   onclick={onCloseWindow}
   class="shrink-0 cursor-pointer rounded-control border border-transparent px-sm py-xs text-icon text-muted-foreground transition-colors hover:border-danger-line hover:bg-danger-surface hover:text-danger"
 >

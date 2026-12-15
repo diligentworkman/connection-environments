@@ -1,4 +1,4 @@
-export const extensions = {
+export const errorMessages = {
   registryHttpFailure: (status: number) =>
     `Extension registry returned HTTP ${status}.`,
   registryLoadFailure: "Could not load the extension registry.",
@@ -11,14 +11,13 @@ export const extensions = {
     `Invalid entry URL for extension ${packageName}.`,
 };
 
-export const canvas = {
-  initializationFailure: "Could not initialize graph canvas.",
-  unsupportedGraphicsCommand: (command: unknown) =>
-    `Unsupported graphics command: ${String(command)}`,
-  unsupportedVisualElement: (element: unknown) =>
-    `Unsupported visual element: ${String(element)}`,
-  svgAssetResolutionRequired:
-    "SVG rendering requires extension-scoped asset resolution.",
-  mismatchedNodeDefinition: (nodeId: string) =>
-    `Node "${nodeId}" references a different definition.`,
+export const infoMessages = {
+  defaultWindowTitle: "Extensions",
+  errorsRegionLabel: "Extension errors",
+  tabsListLabel: "Extension tabs",
+  newTabLabel: "New Tab",
+  closeTabLabel: (tabLabel: string) => `Close ${tabLabel} tab`,
+  closeWindowLabel: "Close window",
+  chooseExtensionHeading: "Choose an extension",
+  noExtensionsAvailable: "No extensions available.",
 };

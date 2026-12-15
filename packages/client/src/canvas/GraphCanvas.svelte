@@ -2,12 +2,12 @@
   import type {
     NodeDefinition,
     NodeInstance,
-  } from "@connection-environments/core";
+  } from "@connection-environments/core/graph";
   import { attempt } from "@connection-environments/shared/error";
   import { Application } from "pixi.js";
   import { onMount } from "svelte";
   import { renderNode } from "./render-node.js";
-  import { errorMessages } from "#src/messages/index";
+  import { errorMessages } from "./messages.js";
   import { Alert } from "#src/ui/index";
 
   let canvasHost: HTMLDivElement;
@@ -30,7 +30,7 @@
       });
       if (!initAttemptResult.success) {
         if (!disposed) {
-          initializationError = errorMessages.canvas.initializationFailure;
+          initializationError = errorMessages.initializationFailure;
         }
 
         return;

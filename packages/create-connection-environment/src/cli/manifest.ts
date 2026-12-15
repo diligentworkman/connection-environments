@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { attempt, type AttemptResult } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import {
   manifestEncoding,
   projectScripts,
@@ -16,7 +16,6 @@ export function isPlainObject(
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Reads and parses a `package.json` manifest object. */
 export async function readManifest(
   manifestPath: string,
 ): Promise<AttemptResult<Record<string, unknown>>> {
@@ -25,7 +24,7 @@ export async function readManifest(
   );
   if (!readAttemptResult.success) {
     return attempt.error({
-      message: errorMessages.cli.invalidPackageManifest(manifestPath),
+      message: errorMessages.invalidPackageManifest(manifestPath),
       cause: readAttemptResult.error,
     });
   }
@@ -35,7 +34,7 @@ export async function readManifest(
   );
   if (!parseAttemptResult.success || !isPlainObject(parseAttemptResult.value)) {
     return attempt.error({
-      message: errorMessages.cli.invalidPackageManifest(manifestPath),
+      message: errorMessages.invalidPackageManifest(manifestPath),
       cause: parseAttemptResult.success ? undefined : parseAttemptResult.error,
     });
   }
@@ -43,7 +42,6 @@ export async function readManifest(
   return attempt.value(parseAttemptResult.value);
 }
 
-/** Writes a `package.json` manifest object with standard 2-space formatting. */
 export async function writeManifest({
   manifestPath,
   manifest,
@@ -57,7 +55,6 @@ export async function writeManifest({
   );
 }
 
-/** Ensures `connection-environments.environment.extensions` is an array and returns it. */
 export function ensureExtensionsList(
   manifest: Record<string, unknown>,
 ): unknown[] {
@@ -78,7 +75,6 @@ export function ensureExtensionsList(
   return extensions;
 }
 
-/** Ensures default Connection Environments scripts exist on `manifest.scripts`. */
 export function ensureProjectScripts(manifest: Record<string, unknown>): void {
   const scripts = isPlainObject(manifest["scripts"]) ? manifest["scripts"] : {};
   const defaults = [
@@ -97,7 +93,6 @@ export function ensureProjectScripts(manifest: Record<string, unknown>): void {
   manifest["scripts"] = scripts;
 }
 
-/** Ensures `dependencies["connection-environments"]` is set if missing. */
 export function ensureRuntimeDependency(
   manifest: Record<string, unknown>,
 ): void {

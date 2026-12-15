@@ -12,10 +12,6 @@ import type {
   PackageManagerName,
 } from "./types.js";
 
-/**
- * Detects the active package manager from lockfiles in `projectDirectoryPath`,
- * falling back to `npm_config_user_agent` and finally `"npm"`.
- */
 export async function detectPackageManager(
   projectDirectoryPath: string,
 ): Promise<PackageManagerName> {
@@ -38,7 +34,6 @@ export async function detectPackageManager(
   return defaultPackageManager;
 }
 
-/** Formats the dependency install command for `packageManager`. */
 export function formatInstallCommand(packageManager: PackageManagerName): string {
   if (packageManager === "yarn") {
     return "yarn";
@@ -46,7 +41,6 @@ export function formatInstallCommand(packageManager: PackageManagerName): string
   return `${packageManager} install`;
 }
 
-/** Formats the `add-extension` script command for the detected package manager. */
 export function formatAddExtensionCommand({
   packageManager,
   examplePackage,
@@ -63,7 +57,6 @@ export function formatAddExtensionCommand({
   }
 }
 
-/** Formats the `start` script command for the detected package manager. */
 export function formatStartCommand(packageManager: PackageManagerName): string {
   return `${packageManager} ${projectScripts.start}`;
 }

@@ -1,4 +1,15 @@
-export const cli = {
+export const errorMessages = {
+  invalidPackageManifest: (manifestPath: string) =>
+    `Could not parse package.json at ${manifestPath}.`,
+  directoryCheckFailed: (directoryPath: string) =>
+    `Could not inspect target directory at ${directoryPath}.`,
+  directoryEmptyFailed: (directoryPath: string) =>
+    `Could not clean target directory at ${directoryPath}.`,
+  nonEmptyDirectory: (targetDir: string) =>
+    `${targetDir === "." ? "Current directory" : `Target directory "${targetDir}"`} is not empty. Pass --overwrite to remove existing files.`,
+};
+
+export const infoMessages = {
   intro: "create-connection-environment",
   createDescription: "Create a new Connection Environments project",
   directoryArgumentDescription: "Directory to initialize",

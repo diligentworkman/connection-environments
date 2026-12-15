@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { attempt, isErrorWithCode } from "@connection-environments/shared/error";
 import { streamSSE } from "hono/streaming";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import {
   developmentReloadHeartbeatIntervalMs,
   developmentReloadRevisionFileName,
@@ -17,7 +17,7 @@ export function registerDevelopmentReload({
   app.get("/__dev/reload", (c) => {
     const revision = c.req.query("revision");
     if (!revision) {
-      return c.text(errorMessages.web.missingDevelopmentBuildRevision, 400);
+      return c.text(errorMessages.missingDevelopmentBuildRevision, 400);
     }
     c.header("Cache-Control", "no-store");
     c.header("X-Accel-Buffering", "no");

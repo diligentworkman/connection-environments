@@ -5,7 +5,7 @@ import {
 } from "@connection-environments/shared/error";
 import { defineOperation } from "@connection-environments/shared/operation";
 import type { AttemptResult } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import { isPathWithinDirectory } from "#src/path/index";
 import type { ExtensionAsset, ReadExtensionAssetParameters } from "./types.js";
 
@@ -80,7 +80,7 @@ export const readExtensionAsset = defineOperation(
       }
 
       return attempt.error({
-        message: errorMessages.web.couldNotReadExtensionAsset(requestedFilePath),
+        message: errorMessages.couldNotReadExtensionAsset(requestedFilePath),
         cause: assetReadAttemptResult.error,
       });
     }

@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { attempt } from "@connection-environments/shared/error";
 import type { AttemptResult } from "@connection-environments/shared/error";
 import { defineOperation } from "@connection-environments/shared/operation";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import { packageManifestFileName } from "./constants.js";
 import { environmentPackageSchema } from "./schemas.js";
 import type { ReadEnabledExtensionsParameters } from "./types.js";
@@ -21,7 +21,7 @@ export const readEnabledExtensions = defineOperation(
     );
     if (!manifestReadAttemptResult.success) {
       return attempt.error({
-        message: errorMessages.extensions.couldNotReadManifest(manifestPath),
+        message: errorMessages.couldNotReadManifest(manifestPath),
         cause: manifestReadAttemptResult.error,
       });
     }
@@ -30,7 +30,7 @@ export const readEnabledExtensions = defineOperation(
     );
     if (!manifestParseAttemptResult.success) {
       return attempt.error({
-        message: errorMessages.extensions.invalidManifestJson(manifestPath),
+        message: errorMessages.invalidManifestJson(manifestPath),
         cause: manifestParseAttemptResult.error,
       });
     }
@@ -40,7 +40,7 @@ export const readEnabledExtensions = defineOperation(
     if (!manifestValidationAttemptResult.success) {
       return attempt.error({
         message:
-          errorMessages.extensions.invalidEnvironmentConfiguration(
+          errorMessages.invalidEnvironmentConfiguration(
             manifestPath,
           ),
         cause: manifestValidationAttemptResult.error,

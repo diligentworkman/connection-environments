@@ -1,13 +1,12 @@
-import type { NodeVisual } from "@connection-environments/core";
+import type { NodeVisual } from "@connection-environments/core/graph";
 import { attempt } from "@connection-environments/shared/error";
 import type { AttemptResult } from "@connection-environments/shared/error";
 import { Container, Graphics, Text } from "pixi.js";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import type { RenderNodeParameters } from "./types.js";
 
 function renderVisual(visual: NodeVisual): AttemptResult<Container> {
   const container = new Container();
-
   for (const element of visual.elements) {
     switch (element.kind) {
       case "graphics": {
@@ -51,7 +50,7 @@ function renderVisual(visual: NodeVisual): AttemptResult<Container> {
 
               return attempt.error({
                 message:
-                  errorMessages.canvas.unsupportedGraphicsCommand(unsupported),
+                  errorMessages.unsupportedGraphicsCommand(unsupported),
                 cause: unsupported,
               });
             }
@@ -84,7 +83,7 @@ function renderVisual(visual: NodeVisual): AttemptResult<Container> {
         container.destroy({ children: true });
 
         return attempt.error({
-          message: errorMessages.canvas.svgAssetResolutionRequired,
+          message: errorMessages.svgAssetResolutionRequired,
           cause: element,
         });
       default: {
@@ -92,7 +91,7 @@ function renderVisual(visual: NodeVisual): AttemptResult<Container> {
         container.destroy({ children: true });
 
         return attempt.error({
-          message: errorMessages.canvas.unsupportedVisualElement(unsupported),
+          message: errorMessages.unsupportedVisualElement(unsupported),
           cause: unsupported,
         });
       }
@@ -108,7 +107,7 @@ export function renderNode({
 }: RenderNodeParameters): AttemptResult<Container> {
   if (instance.definitionId !== definition.id) {
     return attempt.error({
-      message: errorMessages.canvas.mismatchedNodeDefinition(instance.id),
+      message: errorMessages.mismatchedNodeDefinition(instance.id),
       cause: undefined,
     });
   }

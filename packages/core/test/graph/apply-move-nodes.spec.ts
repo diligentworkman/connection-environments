@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyMoveNodes } from "#src/graph/apply-move-nodes";
-import { errorMessages } from "#src/messages/index";
-import type { NodeInstance } from "#src/types";
+import { errorMessages } from "#src/graph/messages";
+import type { NodeInstance } from "#src/graph/types";
 
 function createNodesMap(initialNodes: readonly NodeInstance[] = []) {
   return new Map<string, NodeInstance>(
@@ -76,7 +76,7 @@ describe("applyMoveNodes", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error?.message).toBe(
-      errorMessages.graph.duplicateNodeIdInBatch("node-1"),
+      errorMessages.duplicateNodeIdInBatch("node-1"),
     );
     expect(nodes.get("node-1")?.position).toEqual({ x: 5, y: 5 });
   });
@@ -96,7 +96,7 @@ describe("applyMoveNodes", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error?.message).toBe(
-      errorMessages.graph.unknownNodeId("missing"),
+      errorMessages.unknownNodeId("missing"),
     );
     expect(nodes.get("node-1")?.position).toEqual({ x: 5, y: 5 });
   });
@@ -118,7 +118,7 @@ describe("applyMoveNodes", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error?.message).toBe(
-      errorMessages.graph.invalidNodePosition("node-1"),
+      errorMessages.invalidNodePosition("node-1"),
     );
     expect(nodes.get("node-1")?.position).toEqual({ x: 5, y: 5 });
   });

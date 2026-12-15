@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { attempt, isErrorWithCode } from "@connection-environments/shared/error";
 import type { AttemptResult } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import {
   clientBuildPollIntervalMs,
   clientBuildWaitTimeoutMs,
@@ -41,7 +41,7 @@ export async function waitForClientBuild(
   }
 
   return attempt.error({
-    message: errorMessages.web.clientDevelopmentBuildTimeout,
+    message: errorMessages.clientDevelopmentBuildTimeout,
     cause: undefined,
   });
 }

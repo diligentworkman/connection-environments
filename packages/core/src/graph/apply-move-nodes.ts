@@ -2,12 +2,13 @@ import {
   attempt,
   type AttemptResult,
 } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
-import type { NodeInstance, Point } from "#src/types";
+import { errorMessages } from "./messages.js";
 import type {
   AppliedGraphOperation,
   ApplyMoveNodesParameters,
+  NodeInstance,
   NodePositionUpdate,
+  Point,
 } from "./types.js";
 import { clonePoint, isFinitePoint } from "./utils.js";
 
@@ -28,7 +29,7 @@ export function applyMoveNodes({
   for (const update of operation.updates) {
     if (seenIds.has(update.nodeId)) {
       return attempt.error({
-        message: errorMessages.graph.duplicateNodeIdInBatch(update.nodeId),
+        message: errorMessages.duplicateNodeIdInBatch(update.nodeId),
         cause: undefined,
       });
     }
@@ -36,13 +37,13 @@ export function applyMoveNodes({
     const existingNode = nodes.get(update.nodeId);
     if (!existingNode) {
       return attempt.error({
-        message: errorMessages.graph.unknownNodeId(update.nodeId),
+        message: errorMessages.unknownNodeId(update.nodeId),
         cause: undefined,
       });
     }
     if (!isFinitePoint(update.position)) {
       return attempt.error({
-        message: errorMessages.graph.invalidNodePosition(update.nodeId),
+        message: errorMessages.invalidNodePosition(update.nodeId),
         cause: undefined,
       });
     }

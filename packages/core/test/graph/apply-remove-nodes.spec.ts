@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyRemoveNodes } from "#src/graph/apply-remove-nodes";
-import { errorMessages } from "#src/messages/index";
-import type { NodeInstance } from "#src/types";
+import { errorMessages } from "#src/graph/messages";
+import type { NodeInstance } from "#src/graph/types";
 
 function createNodesMap(initialNodes: readonly NodeInstance[] = []) {
   return new Map<string, NodeInstance>(
@@ -61,7 +61,7 @@ describe("applyRemoveNodes", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error?.message).toBe(
-      errorMessages.graph.duplicateNodeIdInBatch("node-1"),
+      errorMessages.duplicateNodeIdInBatch("node-1"),
     );
     expect(nodes.size).toBe(1);
   });
@@ -81,7 +81,7 @@ describe("applyRemoveNodes", () => {
 
     expect(result.success).toBe(false);
     expect(result.error?.message).toBe(
-      errorMessages.graph.unknownNodeId("missing"),
+      errorMessages.unknownNodeId("missing"),
     );
     expect(nodes.size).toBe(1);
     expect(nodes.get("node-1")).toEqual(node1);

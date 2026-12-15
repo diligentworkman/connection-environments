@@ -2,11 +2,11 @@ import {
   attempt,
   type AttemptResult,
 } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
-import type { NodeInstance } from "#src/types";
+import { errorMessages } from "./messages.js";
 import type {
   AppliedGraphOperation,
   ApplyRemoveNodesParameters,
+  NodeInstance,
 } from "./types.js";
 import { cloneNodeInstance } from "./utils.js";
 
@@ -20,13 +20,12 @@ export function applyRemoveNodes({
       inverse: { kind: "addNodes", nodes: [] },
     });
   }
-
   const seenIds = new Set<string>();
   const resolvedNodes: NodeInstance[] = [];
   for (const nodeId of operation.nodeIds) {
     if (seenIds.has(nodeId)) {
       return attempt.error({
-        message: errorMessages.graph.duplicateNodeIdInBatch(nodeId),
+        message: errorMessages.duplicateNodeIdInBatch(nodeId),
         cause: undefined,
       });
     }
@@ -34,13 +33,12 @@ export function applyRemoveNodes({
     const existingNode = nodes.get(nodeId);
     if (!existingNode) {
       return attempt.error({
-        message: errorMessages.graph.unknownNodeId(nodeId),
+        message: errorMessages.unknownNodeId(nodeId),
         cause: undefined,
       });
     }
     resolvedNodes.push(existingNode);
   }
-
   const removedNodes: NodeInstance[] = [];
   for (const node of resolvedNodes) {
     removedNodes.push(cloneNodeInstance(node));

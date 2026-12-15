@@ -1,7 +1,7 @@
 <script lang="ts">
   import { bindDrag, dragThreshold } from "@ui-sdk/core";
   import { onMount } from "svelte";
-  import { infoMessages } from "#src/messages/index";
+  import { infoMessages } from "./messages.js";
   import { Alert, Panel } from "#src/ui/index";
   import { extensionIframeSandbox } from "./constants.js";
   import ExtensionPicker from "./ExtensionPicker.svelte";
@@ -26,6 +26,7 @@
     createInitialExtensionWindows,
     createNewExtensionWindow,
   } from "./window-actions.js";
+  import { getTabLabel } from "./utils.js";
 
   type DraggedTabState = {
     sourceWindowId: string;
@@ -36,7 +37,7 @@
     targetWindowId: string | null;
   };
 
-  const baseWindowZIndex = 10;
+  const baseWindowZIndex = 1;
 
   let extensions = $state<Array<ExtensionDescriptor>>([]);
   let registryError = $state<string | null>(null);
@@ -68,12 +69,6 @@
     const stackIndex = windowStack.indexOf(windowId);
 
     return baseWindowZIndex + (stackIndex === -1 ? 0 : stackIndex + 1);
-  }
-
-  function getTabLabel(tab: ExtensionTab): string {
-    return tab.kind === "extension"
-      ? tab.packageName
-      : infoMessages.extensions.newTabLabel;
   }
 
   function findWindowIdAtPoint(x: number, y: number): string | null {
@@ -253,7 +248,7 @@
 
 {#if registryError || entryFailures.length > 0}
   <aside
-    aria-label={infoMessages.extensions.errorsRegionLabel}
+    aria-label={infoMessages.errorsRegionLabel}
     class="pointer-events-none fixed top-lg right-lg z-50 flex w-panel max-w-full flex-col gap-md"
   >
     {#if registryError}
@@ -272,57 +267,59 @@
   </aside>
 {/if}
 
-{#each windows as windowItem (windowItem.id)}
-  {@const activeTab = windowItem.tabs.find(
-    (tab) => tab.id === windowItem.activeTabId,
-  )}
-  <Panel
-    title={activeTab
-      ? getTabLabel(activeTab)
-      : infoMessages.extensions.defaultWindowTitle}
-    initialBox={windowItem.box}
-    zIndex={getWindowZIndex(windowItem.id)}
-    dataWindowId={windowItem.id}
-    isDropTarget={draggedTab?.targetWindowId === windowItem.id}
-    isPointerShieldActive={draggedTab !== null}
-    onFocus={() => bringToFront(windowItem.id)}
-  >
-    {#snippet header()}
-      <ExtensionTabBar
-        tabs={windowItem.tabs}
-        activeTabId={windowItem.activeTabId}
-        onSelectTab={(tabId) => handleSelectTab(windowItem.id, tabId)}
-        onCloseTab={(tabId) => handleCloseTab(windowItem.id, tabId)}
-        onAddTab={() => handleAddTab(windowItem.id)}
-        onCloseWindow={() => handleCloseWindow(windowItem.id)}
-        onTabPointerDown={(event, tab) =>
-          handleTabPointerDown(event, windowItem.id, tab)}
-      />
-    {/snippet}
-
-    {#each windowItem.tabs as tab (tab.id)}
-      {#if tab.kind === "extension"}
-        <iframe
-          class={[
-            "min-h-0 w-full flex-1 border-none bg-canvas",
-            tab.id !== windowItem.activeTabId && "hidden",
-          ]}
-          src={tab.entryUrl}
-          title={tab.packageName}
-          sandbox={extensionIframeSandbox}
-          referrerpolicy="no-referrer"
-        ></iframe>
-      {:else}
-        <ExtensionPicker
-          {extensions}
-          hidden={tab.id !== windowItem.activeTabId}
-          onSelect={(extension) =>
-            handleAssignExtension(windowItem.id, tab.id, extension)}
+<div class="pointer-events-none fixed inset-0 isolate z-10">
+  {#each windows as windowItem (windowItem.id)}
+    {@const activeTab = windowItem.tabs.find(
+      (tab) => tab.id === windowItem.activeTabId,
+    )}
+    <Panel
+      title={activeTab
+        ? getTabLabel(activeTab)
+        : infoMessages.defaultWindowTitle}
+      initialBox={windowItem.box}
+      zIndex={getWindowZIndex(windowItem.id)}
+      dataWindowId={windowItem.id}
+      isDropTarget={draggedTab?.targetWindowId === windowItem.id}
+      isPointerShieldActive={draggedTab !== null}
+      onFocus={() => bringToFront(windowItem.id)}
+    >
+      {#snippet header()}
+        <ExtensionTabBar
+          tabs={windowItem.tabs}
+          activeTabId={windowItem.activeTabId}
+          onSelectTab={(tabId) => handleSelectTab(windowItem.id, tabId)}
+          onCloseTab={(tabId) => handleCloseTab(windowItem.id, tabId)}
+          onAddTab={() => handleAddTab(windowItem.id)}
+          onCloseWindow={() => handleCloseWindow(windowItem.id)}
+          onTabPointerDown={(event, tab) =>
+            handleTabPointerDown(event, windowItem.id, tab)}
         />
-      {/if}
-    {/each}
-  </Panel>
-{/each}
+      {/snippet}
+
+      {#each windowItem.tabs as tab (tab.id)}
+        {#if tab.kind === "extension"}
+          <iframe
+            class={[
+              "min-h-0 w-full flex-1 border-none bg-canvas",
+              tab.id !== windowItem.activeTabId && "hidden",
+            ]}
+            src={tab.entryUrl}
+            title={tab.packageName}
+            sandbox={extensionIframeSandbox}
+            referrerpolicy="no-referrer"
+          ></iframe>
+        {:else}
+          <ExtensionPicker
+            {extensions}
+            hidden={tab.id !== windowItem.activeTabId}
+            onSelect={(extension) =>
+              handleAssignExtension(windowItem.id, tab.id, extension)}
+          />
+        {/if}
+      {/each}
+    </Panel>
+  {/each}
+</div>
 
 {#if draggedTab}
   <div

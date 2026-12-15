@@ -16,7 +16,6 @@ export type CreateProjectParameters = {
 export type CreateProjectResult = {
   manifestPath: string;
   projectDirectoryPath: string;
-  created: boolean;
   packageManager: PackageManagerName;
 };
 
@@ -28,4 +27,10 @@ export type FormatAddExtensionCommandParameters = {
 export type WriteManifestParameters = {
   manifestPath: string;
   manifest: Record<string, unknown>;
+};
+
+export type RunCreateFlowParameters = {
+  directoryArg?: string;
+  interactive: boolean;
+  overwrite: boolean;
 };

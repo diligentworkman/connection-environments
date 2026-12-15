@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { attempt, type AttemptResult } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import { manifestFileName } from "./constants.js";
 import {
   ensureExtensionsList,
@@ -20,7 +20,7 @@ export function extractPackageName(
   const trimmed = packageSpecifier.trim();
   if (trimmed.length === 0 || /\s/.test(trimmed)) {
     return attempt.error({
-      message: errorMessages.cli.invalidExtensionSpecifier(packageSpecifier),
+      message: errorMessages.invalidExtensionSpecifier(packageSpecifier),
       cause: undefined,
     });
   }
@@ -29,7 +29,7 @@ export function extractPackageName(
     const slashIndex = trimmed.indexOf("/");
     if (slashIndex <= 1 || slashIndex === trimmed.length - 1) {
       return attempt.error({
-        message: errorMessages.cli.invalidExtensionSpecifier(packageSpecifier),
+        message: errorMessages.invalidExtensionSpecifier(packageSpecifier),
         cause: undefined,
       });
     }
@@ -38,7 +38,7 @@ export function extractPackageName(
       versionAtIndex === -1 ? trimmed : trimmed.slice(0, versionAtIndex);
     if (packageName.length <= slashIndex + 1) {
       return attempt.error({
-        message: errorMessages.cli.invalidExtensionSpecifier(packageSpecifier),
+        message: errorMessages.invalidExtensionSpecifier(packageSpecifier),
         cause: undefined,
       });
     }
@@ -54,7 +54,7 @@ export function extractPackageName(
     packageName.includes("/")
   ) {
     return attempt.error({
-      message: errorMessages.cli.invalidExtensionSpecifier(packageSpecifier),
+      message: errorMessages.invalidExtensionSpecifier(packageSpecifier),
       cause: undefined,
     });
   }

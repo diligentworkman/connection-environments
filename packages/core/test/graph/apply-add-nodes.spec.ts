@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyAddNodes } from "#src/graph/apply-add-nodes";
-import { errorMessages } from "#src/messages/index";
-import type { NodeDefinition, NodeInstance } from "#src/types";
+import { errorMessages } from "#src/graph/messages";
+import type { NodeDefinition, NodeInstance } from "#src/graph/types";
 
 function boxDefinition(): NodeDefinition {
   return {
@@ -31,6 +31,7 @@ function createState(initialNodes: readonly NodeInstance[] = []) {
   const nodes = new Map<string, NodeInstance>(
     initialNodes.map((node) => [node.id, node]),
   );
+
   return { definitions, nodes };
 }
 
@@ -75,7 +76,21 @@ describe("applyAddNodes", () => {
       operation: { kind: "addNodes", nodes: [boxNode("   ")] },
     });
     expect(result.success).toBe(false);
-    expect(result.error?.message).toBe(errorMessages.graph.emptyNodeId);
+    expect(result.error?.message).toBe(errorMessages.emptyNodeId);
+    expect(nodes.size).toBe(0);
+  });
+  it("rejects untrimmed node ids atomically", () => {
+    const { definitions, nodes } = createState();
+    const result = applyAddNodes({
+      definitions,
+      nodes,
+      operation: {
+        kind: "addNodes",
+        nodes: [boxNode("node-1", 0, 0), boxNode(" node-2 ", 10, 10)],
+      },
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.message).toBe(errorMessages.untrimmedNodeId);
     expect(nodes.size).toBe(0);
   });
   it("rejects duplicate node ids within the same batch atomically", () => {
@@ -90,7 +105,7 @@ describe("applyAddNodes", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error?.message).toBe(
-      errorMessages.graph.duplicateNodeIdInBatch("node-1"),
+      errorMessages.duplicateNodeIdInBatch("node-1"),
     );
     expect(nodes.size).toBe(0);
   });
@@ -106,9 +121,7 @@ describe("applyAddNodes", () => {
       },
     });
     expect(result.success).toBe(false);
-    expect(result.error?.message).toBe(
-      errorMessages.graph.duplicateNodeId("node-1"),
-    );
+    expect(result.error?.message).toBe(errorMessages.duplicateNodeId("node-1"));
     expect(nodes.size).toBe(1);
     expect(nodes.get("node-1")).toEqual(existingNode);
   });
@@ -129,7 +142,7 @@ describe("applyAddNodes", () => {
     });
     expect(result.success).toBe(false);
     expect(result.error?.message).toBe(
-      errorMessages.graph.unknownDefinitionId("demo:missing"),
+      errorMessages.unknownDefinitionId("demo:missing"),
     );
     expect(nodes.size).toBe(0);
   });
@@ -145,7 +158,7 @@ describe("applyAddNodes", () => {
     });
     expect(nanResult.success).toBe(false);
     expect(nanResult.error?.message).toBe(
-      errorMessages.graph.invalidNodePosition("node-2"),
+      errorMessages.invalidNodePosition("node-2"),
     );
     expect(nodes.size).toBe(0);
     const infResult = applyAddNodes({
@@ -158,7 +171,7 @@ describe("applyAddNodes", () => {
     });
     expect(infResult.success).toBe(false);
     expect(infResult.error?.message).toBe(
-      errorMessages.graph.invalidNodePosition("node-3"),
+      errorMessages.invalidNodePosition("node-3"),
     );
     expect(nodes.size).toBe(0);
   });

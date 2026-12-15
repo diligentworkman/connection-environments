@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 
 const extensionNamesSchema = z
-  .array(z.string().min(1, errorMessages.extensions.emptyExtensionName))
-  .min(1, errorMessages.extensions.noEnabledExtensions)
+  .array(z.string().min(1, errorMessages.emptyExtensionName))
+  .min(1, errorMessages.noEnabledExtensions)
   .refine((names) => new Set(names).size === names.length, {
-    error: errorMessages.extensions.duplicateExtensions,
+    error: errorMessages.duplicateExtensions,
   });
 
 export const extensionPackageSchema = z.object({
@@ -16,7 +16,7 @@ export const extensionPackageSchema = z.object({
       manifestVersion: z.literal(1),
       entry: z
         .string()
-        .startsWith("./", errorMessages.extensions.extensionEntryNotRelative),
+        .startsWith("./", errorMessages.extensionEntryNotRelative),
     }),
   }),
 });

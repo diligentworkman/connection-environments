@@ -5,7 +5,7 @@ import {
   type AttemptResult,
   isErrorWithCode,
 } from "@connection-environments/shared/error";
-import { infoMessages } from "#src/messages/index";
+import { infoMessages } from "./messages.js";
 import {
   defaultProjectVersion,
   exampleExtensionPackage,
@@ -46,13 +46,17 @@ function createInitialManifest(packageName: string): Record<string, unknown> {
     },
   };
   ensureProjectScripts(manifest);
+
   return manifest;
 }
 
-/** Formats the post-scaffolding next-step commands for terminal output. */
 export function formatNextSteps(result: CreateProjectResult): string {
-  const relativeDirectory = relative(process.cwd(), result.projectDirectoryPath);
-  return infoMessages.cli.nextSteps({
+  const relativeDirectory = relative(
+    process.cwd(),
+    result.projectDirectoryPath,
+  );
+
+  return infoMessages.nextSteps({
     relativeDirectory:
       relativeDirectory.length > 0 ? relativeDirectory : undefined,
     installCommand: formatInstallCommand(result.packageManager),
@@ -64,10 +68,6 @@ export function formatNextSteps(result: CreateProjectResult): string {
   });
 }
 
-/**
- * Scaffolds or updates a `package.json` for a Connection Environments project
- * without installing dependencies automatically.
- */
 export async function createProject({
   projectDirectoryPath,
   packageName,
@@ -79,19 +79,15 @@ export async function createProject({
       return emptyAttemptResult;
     }
   }
-
   const directoryAttemptResult = await attempt(() =>
     mkdir(projectDirectoryPath, { recursive: true }),
   );
   if (!directoryAttemptResult.success) {
     return directoryAttemptResult;
   }
-
   const manifestPath = resolve(projectDirectoryPath, manifestFileName);
   const manifestAttemptResult = await readManifest(manifestPath);
-
   let manifest: Record<string, unknown>;
-  let created = false;
   if (!manifestAttemptResult.success) {
     if (
       !isErrorWithCode({
@@ -102,25 +98,21 @@ export async function createProject({
       return manifestAttemptResult;
     }
     manifest = createInitialManifest(packageName);
-    created = true;
   } else {
     manifest = manifestAttemptResult.value;
     ensureProjectScripts(manifest);
     ensureRuntimeDependency(manifest);
     ensureExtensionsList(manifest);
   }
-
   const writeAttemptResult = await writeManifest({ manifestPath, manifest });
   if (!writeAttemptResult.success) {
     return writeAttemptResult;
   }
-
   const packageManager = await detectPackageManager(projectDirectoryPath);
 
   return attempt.value({
     manifestPath,
     projectDirectoryPath,
-    created,
     packageManager,
   });
 }

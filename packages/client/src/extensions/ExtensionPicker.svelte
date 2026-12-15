@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { infoMessages } from "#src/messages/index";
+  import { infoMessages } from "./messages.js";
   import type { ExtensionDescriptor } from "./types.js";
 
   type Props = {
@@ -18,11 +18,11 @@
   ]}
 >
   <p class="text-ui font-medium text-muted-foreground">
-    {infoMessages.extensions.chooseExtensionHeading}
+    {infoMessages.chooseExtensionHeading}
   </p>
   {#if extensions.length === 0}
     <p class="text-body text-muted-foreground">
-      {infoMessages.extensions.noExtensionsAvailable}
+      {infoMessages.noExtensionsAvailable}
     </p>
   {:else}
     <div class="flex flex-col gap-sm">

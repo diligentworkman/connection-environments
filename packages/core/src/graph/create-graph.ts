@@ -1,70 +1,77 @@
 import { attempt } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
-import type { NodeDefinition, NodeInstance } from "#src/types";
+import { errorMessages } from "./messages.js";
 import { applyGraphOperation } from "./apply-operation.js";
-import type { Graph } from "./types.js";
-import { cloneNodeDefinition, cloneNodeInstance } from "./utils.js";
+import type { Graph, NodeDefinition, NodeInstance } from "./types.js";
+import {
+  cloneNodeDefinition,
+  cloneNodeInstance,
+  validateIdentifier,
+} from "./utils.js";
 
-/** Creates an isolated, headless graph instance with ID-keyed definitions and nodes. */
 export function createGraph(): Graph {
   const definitions = new Map<string, NodeDefinition>();
   const nodes = new Map<string, NodeInstance>();
 
   return {
     registerDefinition(definition) {
-      if (definition.id.trim().length === 0) {
-        return attempt.error({
-          message: errorMessages.graph.emptyDefinitionId,
-          cause: undefined,
-        });
+      const idValidationAttemptResult = validateIdentifier({
+        value: definition.id,
+        emptyMessage: errorMessages.emptyDefinitionId,
+        untrimmedMessage: errorMessages.untrimmedDefinitionId,
+      });
+      if (!idValidationAttemptResult.success) {
+        return idValidationAttemptResult;
+      }
+      const extensionIdValidationAttemptResult = validateIdentifier({
+        value: definition.extensionId,
+        emptyMessage: errorMessages.emptyExtensionId,
+        untrimmedMessage: errorMessages.untrimmedExtensionId,
+      });
+      if (!extensionIdValidationAttemptResult.success) {
+        return extensionIdValidationAttemptResult;
       }
       if (definitions.has(definition.id)) {
         return attempt.error({
-          message: errorMessages.graph.duplicateDefinitionId(definition.id),
+          message: errorMessages.duplicateDefinitionId(definition.id),
           cause: undefined,
         });
       }
-
       const storedDefinition = cloneNodeDefinition(definition);
       definitions.set(storedDefinition.id, storedDefinition);
+
       return attempt.value(cloneNodeDefinition(storedDefinition));
     },
-
     unregisterDefinition(definitionId) {
       const existingDefinition = definitions.get(definitionId);
       if (!existingDefinition) {
         return attempt.error({
-          message: errorMessages.graph.unknownDefinitionId(definitionId),
+          message: errorMessages.unknownDefinitionId(definitionId),
           cause: undefined,
         });
       }
-
       definitions.delete(definitionId);
+
       return attempt.value(cloneNodeDefinition(existingDefinition));
     },
-
     getDefinition(definitionId) {
       const definition = definitions.get(definitionId);
+
       return definition ? cloneNodeDefinition(definition) : undefined;
     },
-
     listDefinitions() {
       return [...definitions.values()].map(cloneNodeDefinition);
     },
-
     apply(operation) {
       return applyGraphOperation({ definitions, nodes, operation });
     },
-
     getNode(nodeId) {
       const node = nodes.get(nodeId);
+
       return node ? cloneNodeInstance(node) : undefined;
     },
-
     listNodes() {
       return [...nodes.values()].map(cloneNodeInstance);
     },
-
     hasNode(nodeId) {
       return nodes.has(nodeId);
     },

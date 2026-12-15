@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { access } from "node:fs/promises";
 import { resolve } from "node:path";
 import { attempt, type AttemptResult } from "@connection-environments/shared/error";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import {
   defaultPackageManager,
   lockfilePackageManagers,
@@ -14,10 +14,6 @@ function installSubcommand(packageManager: PackageManagerName): string {
   return packageManager === "npm" ? "install" : "add";
 }
 
-/**
- * Detects the active package manager from lockfiles in `projectDirectoryPath`,
- * falling back to `npm_config_user_agent` and finally `"npm"`.
- */
 export async function detectPackageManager(
   projectDirectoryPath: string,
 ): Promise<PackageManagerName> {
@@ -40,7 +36,6 @@ export async function detectPackageManager(
   return defaultPackageManager;
 }
 
-/** Runs the detected package manager's install command cross-platform. */
 export async function installPackages({
   packageManager,
   packages,
@@ -56,7 +51,7 @@ export async function installPackages({
     child.on("error", (error) => {
       resolvePromise(
         attempt.error({
-          message: errorMessages.cli.packageInstallFailed(packages),
+          message: errorMessages.packageInstallFailed(packages),
           cause: error,
         }),
       );
@@ -68,7 +63,7 @@ export async function installPackages({
       }
       resolvePromise(
         attempt.error({
-          message: errorMessages.cli.packageInstallFailed(packages),
+          message: errorMessages.packageInstallFailed(packages),
           cause: code,
         }),
       );

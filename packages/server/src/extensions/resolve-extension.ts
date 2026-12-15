@@ -2,7 +2,7 @@ import { dirname, resolve } from "node:path";
 import { attempt } from "@connection-environments/shared/error";
 import type { AttemptResult } from "@connection-environments/shared/error";
 import { defineOperation } from "@connection-environments/shared/operation";
-import { errorMessages } from "#src/messages/index";
+import { errorMessages } from "./messages.js";
 import { extensionPackageSchema } from "./schemas.js";
 import type {
   ResolvedExtension,
@@ -17,7 +17,7 @@ export const resolveExtension = defineOperation(
   }: ResolveExtensionParameters): Promise<AttemptResult<ResolvedExtension>> => {
     const fail = (cause: unknown) =>
       attempt.error({
-        message: errorMessages.extensions.couldNotResolveExtension({
+        message: errorMessages.couldNotResolveExtension({
           packageName: input.packageName,
           projectDirectoryPath: input.projectDirectoryPath,
         }),
@@ -54,7 +54,7 @@ export const resolveExtension = defineOperation(
       })
     ) {
       return fail(
-        new Error(errorMessages.extensions.extensionManifestOutsidePackage),
+        new Error(errorMessages.extensionManifestOutsidePackage),
       );
     }
     const manifestReadAttemptResult = await attempt(() =>
@@ -86,7 +86,7 @@ export const resolveExtension = defineOperation(
       })
     ) {
       return fail(
-        new Error(errorMessages.extensions.extensionEntryOutsidePackage),
+        new Error(errorMessages.extensionEntryOutsidePackage),
       );
     }
     const entrySymlinkResolutionAttemptResult = await attempt(() =>
@@ -103,7 +103,7 @@ export const resolveExtension = defineOperation(
       })
     ) {
       return fail(
-        new Error(errorMessages.extensions.extensionEntryOutsidePackage),
+        new Error(errorMessages.extensionEntryOutsidePackage),
       );
     }
     const entryFileCheckAttemptResult = await attempt(() =>
@@ -113,7 +113,7 @@ export const resolveExtension = defineOperation(
       return fail(entryFileCheckAttemptResult.error);
     }
     if (!entryFileCheckAttemptResult.value) {
-      return fail(new Error(errorMessages.extensions.extensionEntryNotFile));
+      return fail(new Error(errorMessages.extensionEntryNotFile));
     }
 
     return attempt.value({
