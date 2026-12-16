@@ -10,6 +10,8 @@ export const selectionOutlineWidth = 2;
 export const selectionOutlinePadding = 4;
 export const selectionGroupOutlineWidth = 2;
 export const selectionGroupOutlinePadding = 6;
+export const selectionGroupDashLength = 2;
+export const selectionGroupGapLength = 4;
 
 export const textResolutionStep = 0.5;
 export const maxTextResolution = 8;

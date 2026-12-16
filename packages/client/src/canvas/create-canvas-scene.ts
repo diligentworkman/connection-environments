@@ -7,6 +7,8 @@ import {
   marqueeStrokeColor,
   marqueeStrokeWidth,
   maxTextResolution,
+  selectionGroupDashLength,
+  selectionGroupGapLength,
   selectionGroupOutlinePadding,
   selectionGroupOutlineWidth,
   selectionOutlineColor,
@@ -71,6 +73,24 @@ export function createCanvasScene(): CanvasScene {
     }
   }
 
+  function drawDottedRect(rect: CanvasRect): void {
+    const dash = selectionGroupDashLength / currentViewport.zoom;
+    const gap = selectionGroupGapLength / currentViewport.zoom;
+    const step = dash + gap;
+    const right = rect.x + rect.width;
+    const bottom = rect.y + rect.height;
+    for (let x = rect.x; x < right; x += step) {
+      const nextX = Math.min(x + dash, right);
+      selectionLayer.moveTo(x, rect.y).lineTo(nextX, rect.y);
+      selectionLayer.moveTo(x, bottom).lineTo(nextX, bottom);
+    }
+    for (let y = rect.y; y < bottom; y += step) {
+      const nextY = Math.min(y + dash, bottom);
+      selectionLayer.moveTo(rect.x, y).lineTo(rect.x, nextY);
+      selectionLayer.moveTo(right, y).lineTo(right, nextY);
+    }
+  }
+
   function redrawSelection(): void {
     selectionLayer.clear();
     const selectedBounds: CanvasRect[] = [];
@@ -114,12 +134,12 @@ export function createCanvasScene(): CanvasScene {
     });
     if (selectedBounds.length > 1) {
       const groupPadding = selectionGroupOutlinePadding / currentViewport.zoom;
-      selectionLayer.rect(
-        minX - groupPadding,
-        minY - groupPadding,
-        maxX - minX + groupPadding * 2,
-        maxY - minY + groupPadding * 2,
-      );
+      drawDottedRect({
+        x: minX - groupPadding,
+        y: minY - groupPadding,
+        width: maxX - minX + groupPadding * 2,
+        height: maxY - minY + groupPadding * 2,
+      });
       selectionLayer.stroke({
         color: selectionOutlineColor,
         width: selectionGroupOutlineWidth / currentViewport.zoom,
