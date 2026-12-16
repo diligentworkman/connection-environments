@@ -2,10 +2,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import { attempt, type AttemptResult } from "@connection-environments/shared/error";
 import { errorMessages } from "./messages.js";
 import {
-  manifestEncoding,
+  packageManifest,
   projectScripts,
-  runtimeCliName,
-  runtimeCliVersionRange,
+  runtimeCli,
   runtimeCommands,
 } from "./constants.js";
 import type { WriteManifestParameters } from "./types.js";
@@ -20,7 +19,7 @@ export async function readManifest(
   manifestPath: string,
 ): Promise<AttemptResult<Record<string, unknown>>> {
   const readAttemptResult = await attempt(() =>
-    readFile(manifestPath, manifestEncoding),
+    readFile(manifestPath, packageManifest.encoding),
   );
   if (!readAttemptResult.success) {
     return attempt.error({
@@ -50,7 +49,7 @@ export async function writeManifest({
     writeFile(
       manifestPath,
       `${JSON.stringify(manifest, null, 2)}\n`,
-      manifestEncoding,
+      packageManifest.encoding,
     ),
   );
 }
@@ -58,10 +57,9 @@ export async function writeManifest({
 export function ensureExtensionsList(
   manifest: Record<string, unknown>,
 ): unknown[] {
-  const rootConfig = isPlainObject(manifest[runtimeCliName])
-    ? manifest[runtimeCliName]
-    : {};
-  manifest[runtimeCliName] = rootConfig;
+  const rawRootConfig = manifest[runtimeCli.name];
+  const rootConfig = isPlainObject(rawRootConfig) ? rawRootConfig : {};
+  manifest[runtimeCli.name] = rootConfig;
 
   const environmentConfig = isPlainObject(rootConfig["environment"])
     ? rootConfig["environment"]
@@ -78,8 +76,8 @@ export function ensureExtensionsList(
 export function ensureProjectScripts(manifest: Record<string, unknown>): void {
   const scripts = isPlainObject(manifest["scripts"]) ? manifest["scripts"] : {};
   const defaults = [
-    [projectScripts.start, `${runtimeCliName} ${runtimeCommands.start}`],
-    [projectScripts.addExtension, `${runtimeCliName} ${runtimeCommands.add}`],
+    [projectScripts.start, `${runtimeCli.name} ${runtimeCommands.start}`],
+    [projectScripts.addExtension, `${runtimeCli.name} ${runtimeCommands.add}`],
   ] as const;
 
   for (const [scriptName, scriptCommand] of defaults) {
@@ -99,11 +97,9 @@ export function ensureRuntimeDependency(
   const dependencies = isPlainObject(manifest["dependencies"])
     ? manifest["dependencies"]
     : {};
-  if (
-    typeof dependencies[runtimeCliName] !== "string" ||
-    dependencies[runtimeCliName].length === 0
-  ) {
-    dependencies[runtimeCliName] = runtimeCliVersionRange;
+  const existingVersion = dependencies[runtimeCli.name];
+  if (typeof existingVersion !== "string" || existingVersion.length === 0) {
+    dependencies[runtimeCli.name] = runtimeCli.versionRange;
   }
   manifest["dependencies"] = dependencies;
 }

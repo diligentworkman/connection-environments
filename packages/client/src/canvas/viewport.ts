@@ -1,8 +1,4 @@
-import {
-  defaultViewportFitPadding,
-  defaultViewportMaxZoom,
-  defaultViewportMinZoom,
-} from "./constants.js";
+import { viewportDefaults } from "./constants.js";
 import type {
   CanvasPoint,
   CanvasViewport,
@@ -68,8 +64,8 @@ export function zoomViewportAt({
   viewport,
   nextZoom,
   anchor,
-  minZoom = defaultViewportMinZoom,
-  maxZoom = defaultViewportMaxZoom,
+  minZoom = viewportDefaults.minZoom,
+  maxZoom = viewportDefaults.maxZoom,
 }: ZoomViewportAtParameters): CanvasViewport {
   const clampedZoom = clampZoom({ zoom: nextZoom, minZoom, maxZoom });
   const worldAnchor = screenToWorld({ viewport, point: anchor });
@@ -85,9 +81,9 @@ export function fitViewportToRect({
   target,
   surfaceWidth,
   surfaceHeight,
-  padding = defaultViewportFitPadding,
-  minZoom = defaultViewportMinZoom,
-  maxZoom = defaultViewportMaxZoom,
+  padding = viewportDefaults.fitPadding,
+  minZoom = viewportDefaults.minZoom,
+  maxZoom = viewportDefaults.maxZoom,
 }: FitViewportParameters): CanvasViewport {
   const usableWidth = Math.max(0, surfaceWidth - padding * 2);
   const usableHeight = Math.max(0, surfaceHeight - padding * 2);

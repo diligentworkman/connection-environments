@@ -6,6 +6,7 @@
     "dev": "turbo run dev --filter=test-playground...",
     "build": "turbo run build",
     "check": "turbo run check",
+    "test": "turbo run test",
     "version-packages": "changeset version",
     "publish-packages": "turbo run build && changeset publish"
   },

@@ -1,2 +1,4 @@
-export const packageManifestFileName = "package.json";
-export const manifestEncoding = "utf8";
+export const packageManifest = {
+  fileName: "package.json",
+  encoding: "utf8",
+} as const;

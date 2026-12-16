@@ -1,9 +1,18 @@
 export const allowedAssetMethods: readonly string[] = ["GET", "HEAD"];
-export const textContentType = "text/plain; charset=utf-8";
-export const fallbackContentType = "application/octet-stream";
-export const clientIndexFileName = "index.html";
-export const developmentReloadRevisionFileName = ".reload-revision";
-export const textEncoding = "utf8";
-export const developmentReloadHeartbeatIntervalMs = 1000;
-export const clientBuildWaitTimeoutMs = 60_000;
-export const clientBuildPollIntervalMs = 100;
+
+export const contentTypes = {
+  text: "text/plain; charset=utf-8",
+  fallback: "application/octet-stream",
+} as const;
+
+export const clientAssets = {
+  indexFileName: "index.html",
+  textEncoding: "utf8",
+  buildWaitTimeoutMs: 60_000,
+  buildPollIntervalMs: 100,
+} as const;
+
+export const developmentReload = {
+  revisionFileName: ".reload-revision",
+  heartbeatIntervalMs: 1000,
+} as const;

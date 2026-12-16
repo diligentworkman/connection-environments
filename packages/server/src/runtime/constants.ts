@@ -1,3 +1,5 @@
-export const appHostnamePrefix = "app-";
-export const extensionHostnamePrefix = "ext-";
-export const loopbackHostnameSuffix = ".localhost";
+export const runtimeHostnames = {
+  appPrefix: "app-",
+  extensionPrefix: "ext-",
+  loopbackSuffix: ".localhost",
+} as const;

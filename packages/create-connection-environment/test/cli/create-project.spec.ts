@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { runtimeCliName, runtimeCliVersionRange } from "#src/cli/constants";
+import { runtimeCli } from "#src/cli/constants";
 import { createProject, formatNextSteps } from "#src/cli/create-project";
 import { errorMessages } from "#src/cli/messages";
 
@@ -57,9 +57,9 @@ describe("createProject", () => {
         "add-extension": "connection-environments add",
       },
       dependencies: {
-        [runtimeCliName]: runtimeCliVersionRange,
+        [runtimeCli.name]: runtimeCli.versionRange,
       },
-      [runtimeCliName]: {
+      [runtimeCli.name]: {
         environment: {
           extensions: [],
         },
@@ -96,9 +96,9 @@ describe("createProject", () => {
     });
     expect(manifest.dependencies).toEqual({
       zod: "^4.0.0",
-      [runtimeCliName]: runtimeCliVersionRange,
+      [runtimeCli.name]: runtimeCli.versionRange,
     });
-    expect(manifest[runtimeCliName]).toEqual({
+    expect(manifest[runtimeCli.name]).toEqual({
       environment: { extensions: [] },
     });
   });

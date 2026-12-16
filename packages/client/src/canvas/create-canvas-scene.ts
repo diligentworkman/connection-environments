@@ -1,21 +1,7 @@
 import type { GraphSession } from "@connection-environments/core/graph-session";
 import { attempt, type AttemptResult } from "@connection-environments/shared/error";
 import { Application, Container, Graphics, Text } from "pixi.js";
-import {
-  marqueeFillAlpha,
-  marqueeFillColor,
-  marqueeStrokeColor,
-  marqueeStrokeWidth,
-  maxTextResolution,
-  selectionGroupDashLength,
-  selectionGroupGapLength,
-  selectionGroupOutlinePadding,
-  selectionGroupOutlineWidth,
-  selectionOutlineColor,
-  selectionOutlinePadding,
-  selectionOutlineWidth,
-  textResolutionStep,
-} from "./constants.js";
+import { marqueeStyle, selectionOutline, textResolution } from "./constants.js";
 import { errorMessages } from "./messages.js";
 import { renderNode } from "./render-node.js";
 import type {
@@ -44,9 +30,10 @@ export function createCanvasScene(): CanvasScene {
   function computeTextResolution(zoom: number): number {
     const devicePixelRatio = window.devicePixelRatio || 1;
     const target = devicePixelRatio * Math.max(1, zoom);
-    const quantized = Math.ceil(target / textResolutionStep) * textResolutionStep;
+    const quantized =
+      Math.ceil(target / textResolution.step) * textResolution.step;
 
-    return Math.min(maxTextResolution, quantized);
+    return Math.min(textResolution.max, quantized);
   }
 
   function applyTextResolution(container: Container): void {
@@ -74,8 +61,8 @@ export function createCanvasScene(): CanvasScene {
   }
 
   function drawDottedRect(rect: CanvasRect): void {
-    const dash = selectionGroupDashLength / currentViewport.zoom;
-    const gap = selectionGroupGapLength / currentViewport.zoom;
+    const dash = selectionOutline.group.dashLength / currentViewport.zoom;
+    const gap = selectionOutline.group.gapLength / currentViewport.zoom;
     const step = dash + gap;
     const right = rect.x + rect.width;
     const bottom = rect.y + rect.height;
@@ -110,8 +97,8 @@ export function createCanvasScene(): CanvasScene {
     if (selectedBounds.length === 0) {
       return;
     }
-    const padding = selectionOutlinePadding / currentViewport.zoom;
-    const strokeWidth = selectionOutlineWidth / currentViewport.zoom;
+    const padding = selectionOutline.padding / currentViewport.zoom;
+    const strokeWidth = selectionOutline.width / currentViewport.zoom;
     let minX = Number.POSITIVE_INFINITY;
     let minY = Number.POSITIVE_INFINITY;
     let maxX = Number.NEGATIVE_INFINITY;
@@ -128,12 +115,12 @@ export function createCanvasScene(): CanvasScene {
       maxY = Math.max(maxY, bottom);
     }
     selectionLayer.stroke({
-      color: selectionOutlineColor,
+      color: selectionOutline.color,
       width: strokeWidth,
       alpha: 1,
     });
     if (selectedBounds.length > 1) {
-      const groupPadding = selectionGroupOutlinePadding / currentViewport.zoom;
+      const groupPadding = selectionOutline.group.padding / currentViewport.zoom;
       drawDottedRect({
         x: minX - groupPadding,
         y: minY - groupPadding,
@@ -141,8 +128,8 @@ export function createCanvasScene(): CanvasScene {
         height: maxY - minY + groupPadding * 2,
       });
       selectionLayer.stroke({
-        color: selectionOutlineColor,
-        width: selectionGroupOutlineWidth / currentViewport.zoom,
+        color: selectionOutline.color,
+        width: selectionOutline.group.width / currentViewport.zoom,
         alpha: 1,
       });
     }
@@ -306,10 +293,10 @@ export function createCanvasScene(): CanvasScene {
       }
       overlayLayer
         .rect(rect.x, rect.y, rect.width, rect.height)
-        .fill({ color: marqueeFillColor, alpha: marqueeFillAlpha })
+        .fill({ color: marqueeStyle.fillColor, alpha: marqueeStyle.fillAlpha })
         .stroke({
-          color: marqueeStrokeColor,
-          width: marqueeStrokeWidth,
+          color: marqueeStyle.strokeColor,
+          width: marqueeStyle.strokeWidth,
           alpha: 1,
         });
     },

@@ -1,4 +1,4 @@
-import { wheelZoomSensitivity } from "./constants.js";
+import { canvasInteraction } from "./constants.js";
 import { findTopmostNodeAtPoint } from "./hit-test.js";
 import {
   cancelMarquee,
@@ -70,7 +70,9 @@ export function bindCanvasInteractions({
     }
     event.preventDefault();
     if (event.ctrlKey || event.metaKey) {
-      const zoomFactor = Math.exp(-event.deltaY * wheelZoomSensitivity);
+      const zoomFactor = Math.exp(
+        -event.deltaY * canvasInteraction.wheelZoomSensitivity,
+      );
       viewport = zoomViewportAt({
         viewport,
         nextZoom: viewport.zoom * zoomFactor,

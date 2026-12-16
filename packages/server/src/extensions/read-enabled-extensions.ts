@@ -3,7 +3,7 @@ import { attempt } from "@connection-environments/shared/error";
 import type { AttemptResult } from "@connection-environments/shared/error";
 import { defineOperation } from "@connection-environments/shared/operation";
 import { errorMessages } from "./messages.js";
-import { packageManifestFileName } from "./constants.js";
+import { packageManifest } from "./constants.js";
 import { environmentPackageSchema } from "./schemas.js";
 import type { ReadEnabledExtensionsParameters } from "./types.js";
 
@@ -14,7 +14,7 @@ export const readEnabledExtensions = defineOperation(
   }: ReadEnabledExtensionsParameters): Promise<AttemptResult<string[]>> => {
     const manifestPath = resolve(
       input.projectDirectoryPath,
-      packageManifestFileName,
+      packageManifest.fileName,
     );
     const manifestReadAttemptResult = await attempt(() =>
       dependencies.readTextFile(manifestPath),

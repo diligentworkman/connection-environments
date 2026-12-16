@@ -5,7 +5,7 @@ import {
   type AttemptResult,
 } from "@connection-environments/shared/error";
 import { errorMessages } from "./messages.js";
-import { defaultTargetDir, gitDirectoryName } from "./constants.js";
+import { gitDirectoryName, projectDefaults } from "./constants.js";
 
 export function formatTargetDir(targetDir: string): string {
   return targetDir
@@ -28,7 +28,7 @@ export function toValidPackageName(packageName: string): string {
     .replace(/^[._]+/, "")
     .replaceAll(/[^a-z\d\-~]+/g, "-");
 
-  return sanitized.length > 0 ? sanitized : defaultTargetDir;
+  return sanitized.length > 0 ? sanitized : projectDefaults.targetDir;
 }
 
 export async function directoryExists(directoryPath: string): Promise<boolean> {

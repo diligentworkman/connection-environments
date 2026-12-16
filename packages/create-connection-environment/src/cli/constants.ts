@@ -1,6 +1,9 @@
 export const name = "create-connection-environment";
-export const runtimeCliName = "connection-environments";
-export const runtimeCliVersionRange = "^0.1.0";
+
+export const runtimeCli = {
+  name: "connection-environments",
+  versionRange: "^0.1.0",
+} as const;
 
 export const runtimeCommands = {
   start: "start",
@@ -22,12 +25,17 @@ export const options = {
   noInteractive: "--no-interactive",
 } as const;
 
-export const defaultTargetDir = "connection-environment";
-export const defaultProjectVersion = "0.0.1";
-export const exampleExtensionPackage =
-  "@connection-environments/circuit-analysis";
-export const manifestFileName = "package.json";
-export const manifestEncoding = "utf8";
+export const projectDefaults = {
+  targetDir: "connection-environment",
+  version: "0.0.1",
+  exampleExtensionPackage: "@connection-environments/circuit-analysis",
+} as const;
+
+export const packageManifest = {
+  fileName: "package.json",
+  encoding: "utf8",
+} as const;
+
 export const gitDirectoryName = ".git";
 
 export const lockfilePackageManagers = [

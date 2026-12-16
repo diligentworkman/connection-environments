@@ -1,13 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
-import {
-  defaultServerPort,
-  developmentClientEntrySpecifier,
-  productionClientEntrySpecifier,
-  serverBindAddress,
-  serverProtocol,
-} from "./constants.js";
+import { clientEntrySpecifiers, serverDefaults } from "./constants.js";
 import {
   discoverExtensions,
   nodeJsExtensionDependencies,
@@ -46,8 +40,8 @@ export async function startServer(options: ServerOptions = {}) {
       ".",
       import.meta.resolve(
         options.developmentReload
-          ? developmentClientEntrySpecifier
-          : productionClientEntrySpecifier,
+          ? clientEntrySpecifiers.development
+          : clientEntrySpecifiers.production,
       ),
     ),
   );
@@ -75,11 +69,11 @@ export async function startServer(options: ServerOptions = {}) {
   return serve(
     {
       fetch: app.fetch,
-      hostname: serverBindAddress,
-      port: options.port ?? defaultServerPort,
+      hostname: serverDefaults.bindAddress,
+      port: options.port ?? serverDefaults.port,
     },
     (info) => {
-      const serverUrl = `${serverProtocol}://${runtimeRegistry.appHostname}:${info.port}`;
+      const serverUrl = `${serverDefaults.protocol}://${runtimeRegistry.appHostname}:${info.port}`;
       console.info(infoMessages.started(serverUrl));
     },
   );

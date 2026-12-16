@@ -3,18 +3,20 @@ import { rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 
-const reloadPluginName = "connection-environments-reload";
-const reloadEventPath = "/__dev/reload";
-const reloadEventName = "reload";
-const reloadRevisionFileName = ".reload-revision";
-const temporaryFileExtension = ".tmp";
+const reloadPluginConfig = {
+  name: "connection-environments-reload",
+  eventPath: "/__dev/reload",
+  eventName: "reload",
+  revisionFileName: ".reload-revision",
+  temporaryFileExtension: ".tmp",
+} as const;
 
 export function reloadPlugin(): Plugin {
   let revision = "";
   let outputDirectoryPath = "";
 
   return {
-    name: reloadPluginName,
+    name: reloadPluginConfig.name,
     configResolved(config) {
       outputDirectoryPath = resolve(config.root, config.build.outDir);
     },
@@ -26,8 +28,8 @@ export function reloadPlugin(): Plugin {
         {
           tag: "script",
           injectTo: "body",
-          children: `const events = new EventSource('${reloadEventPath}?revision=${revision}');
-events.addEventListener('${reloadEventName}', () => {
+          children: `const events = new EventSource('${reloadPluginConfig.eventPath}?revision=${revision}');
+events.addEventListener('${reloadPluginConfig.eventName}', () => {
   events.close();
   location.reload();
 });`,
@@ -38,9 +40,11 @@ events.addEventListener('${reloadEventName}', () => {
       order: "post",
       sequential: true,
       async handler() {
-        const markerPath = resolve(outputDirectoryPath, reloadRevisionFileName);
-        const temporaryPath = `${markerPath}.${revision}${temporaryFileExtension}`;
-
+        const markerPath = resolve(
+          outputDirectoryPath,
+          reloadPluginConfig.revisionFileName,
+        );
+        const temporaryPath = `${markerPath}.${revision}${reloadPluginConfig.temporaryFileExtension}`;
         try {
           await writeFile(temporaryPath, revision);
           await rename(temporaryPath, markerPath);

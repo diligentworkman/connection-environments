@@ -4,7 +4,7 @@ import {
   attempt,
   type AttemptResult,
 } from "@connection-environments/shared/error";
-import { defaultTargetDir } from "./constants.js";
+import { projectDefaults } from "./constants.js";
 import { errorMessages, infoMessages } from "./messages.js";
 import type { OverwriteMode } from "./types.js";
 import {
@@ -28,15 +28,15 @@ export async function resolveTargetDir({
 }): Promise<string | undefined> {
   if (directoryArg !== undefined) {
     const formatted = formatTargetDir(directoryArg);
-    return formatted.length > 0 ? formatted : defaultTargetDir;
+    return formatted.length > 0 ? formatted : projectDefaults.targetDir;
   }
   if (!interactive) {
-    return defaultTargetDir;
+    return projectDefaults.targetDir;
   }
   const projectNameResult = await prompts.text({
     message: infoMessages.projectNamePrompt,
-    defaultValue: defaultTargetDir,
-    placeholder: defaultTargetDir,
+    defaultValue: projectDefaults.targetDir,
+    placeholder: projectDefaults.targetDir,
     validate: (value) => {
       if (!value || formatTargetDir(value).length > 0) {
         return undefined;
@@ -49,7 +49,7 @@ export async function resolveTargetDir({
     return undefined;
   }
   const formatted = formatTargetDir(projectNameResult);
-  return formatted.length > 0 ? formatted : defaultTargetDir;
+  return formatted.length > 0 ? formatted : projectDefaults.targetDir;
 }
 
 export async function resolveOverwriteMode({

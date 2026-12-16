@@ -14,10 +14,15 @@ export const options = {
   port: "-p, --port <port>",
 } as const;
 
-export const manifestFileName = "package.json";
-export const manifestEncoding = "utf8";
-export const minPort = 0;
-export const maxPort = 65535;
+export const packageManifest = {
+  fileName: "package.json",
+  encoding: "utf8",
+} as const;
+
+export const portRange = {
+  min: 0,
+  max: 65535,
+} as const;
 
 export const lockfilePackageManagers = [
   { lockfile: "pnpm-lock.yaml", packageManager: "pnpm" },

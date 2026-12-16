@@ -3,11 +3,7 @@ import { resolve } from "node:path";
 import { attempt, isErrorWithCode } from "@connection-environments/shared/error";
 import { streamSSE } from "hono/streaming";
 import { errorMessages } from "./messages.js";
-import {
-  developmentReloadHeartbeatIntervalMs,
-  developmentReloadRevisionFileName,
-  textEncoding,
-} from "./constants.js";
+import { clientAssets, developmentReload } from "./constants.js";
 import type { RegisterDevelopmentReloadParameters } from "./types.js";
 
 export function registerDevelopmentReload({
@@ -26,8 +22,8 @@ export function registerDevelopmentReload({
       while (!stream.aborted) {
         const revisionReadAttemptResult = await attempt(() =>
           readFile(
-            resolve(clientDirectoryPath, developmentReloadRevisionFileName),
-            textEncoding,
+            resolve(clientDirectoryPath, developmentReload.revisionFileName),
+            clientAssets.textEncoding,
           ),
         );
         if (
@@ -47,7 +43,7 @@ export function registerDevelopmentReload({
           return;
         }
         await stream.write(": heartbeat\n\n");
-        await stream.sleep(developmentReloadHeartbeatIntervalMs);
+        await stream.sleep(developmentReload.heartbeatIntervalMs);
       }
     });
   });

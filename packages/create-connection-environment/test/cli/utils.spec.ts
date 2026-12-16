@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { defaultTargetDir } from "#src/cli/constants";
+import { projectDefaults } from "#src/cli/constants";
 import {
   directoryExists,
   emptyDirectory,
@@ -44,7 +44,7 @@ describe("cliUtils", () => {
     expect(toValidPackageName("My App")).toBe("my-app");
     expect(toValidPackageName("..foo")).toBe("foo");
     expect(toValidPackageName("___bar")).toBe("bar");
-    expect(toValidPackageName("...")).toBe(defaultTargetDir);
+    expect(toValidPackageName("...")).toBe(projectDefaults.targetDir);
   });
   it("checks directory existence and emptiness while ignoring .git", async () => {
     const dir = await createTempDir();

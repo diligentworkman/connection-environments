@@ -1,11 +1,7 @@
 import { defineOperation } from "@connection-environments/shared/operation";
 import { getMimeType } from "hono/utils/mime";
 import { errorMessages } from "./messages.js";
-import {
-  allowedAssetMethods,
-  fallbackContentType,
-  textContentType,
-} from "./constants.js";
+import { allowedAssetMethods, contentTypes } from "./constants.js";
 import { readExtensionAsset } from "./read-extension-asset.js";
 import { createResponse } from "./response.js";
 import type { CreateExtensionAssetResponseParameters } from "./types.js";
@@ -20,7 +16,7 @@ export const createExtensionAssetResponse = defineOperation(
     appUrl.hostname = appHostname;
     const headers = new Headers({
       "Cache-Control": "no-store",
-      "Content-Type": textContentType,
+      "Content-Type": contentTypes.text,
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",
       "Cross-Origin-Resource-Policy": "same-origin",
@@ -65,7 +61,7 @@ export const createExtensionAssetResponse = defineOperation(
     const asset = assetReadAttemptResult.value;
     headers.set(
       "Content-Type",
-      getMimeType(asset.filePath) ?? fallbackContentType,
+      getMimeType(asset.filePath) ?? contentTypes.fallback,
     );
     headers.set("Content-Length", String(asset.content.byteLength));
 

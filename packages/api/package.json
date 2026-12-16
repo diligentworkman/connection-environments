@@ -12,7 +12,7 @@
     "dev": "tsc --watch",
     "build": "tsc",
     "prepublishOnly": "pnpm run build",
-    "test": "vitest",
+    "test": "vitest run --passWithNoTests",
     "test:ui": "vitest --ui",
     "check": "tsc --noEmit"
   },

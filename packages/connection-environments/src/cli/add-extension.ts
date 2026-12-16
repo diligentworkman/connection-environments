@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { attempt, type AttemptResult } from "@connection-environments/shared/error";
 import { errorMessages } from "./messages.js";
-import { manifestFileName } from "./constants.js";
+import { packageManifest } from "./constants.js";
 import {
   ensureExtensionsList,
   readManifest,
@@ -73,7 +73,7 @@ export async function addExtension({
   }
   const packageName = packageNameAttemptResult.value;
 
-  const manifestPath = resolve(projectDirectoryPath, manifestFileName);
+  const manifestPath = resolve(projectDirectoryPath, packageManifest.fileName);
   const initialManifestAttemptResult = await readManifest(manifestPath);
   if (!initialManifestAttemptResult.success) {
     return initialManifestAttemptResult;

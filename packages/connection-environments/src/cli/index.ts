@@ -8,10 +8,9 @@ import { addExtension } from "./add-extension.js";
 import {
   commandArguments,
   commands,
-  maxPort,
-  minPort,
   name,
   options,
+  portRange,
   shutdownSignals,
 } from "./constants.js";
 import type { StartOptions } from "./types.js";
@@ -19,7 +18,12 @@ import type { StartOptions } from "./types.js";
 function parsePort(rawPort: string): AttemptResult<number> {
   const trimmed = rawPort.trim();
   const port = Number(trimmed);
-  if (!/^\d+$/.test(trimmed) || !Number.isInteger(port) || port < minPort || port > maxPort) {
+  if (
+    !/^\d+$/.test(trimmed) ||
+    !Number.isInteger(port) ||
+    port < portRange.min ||
+    port > portRange.max
+  ) {
     return attempt.error({
       message: errorMessages.invalidPort(rawPort),
       cause: undefined,

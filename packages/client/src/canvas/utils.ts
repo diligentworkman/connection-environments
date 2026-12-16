@@ -1,4 +1,4 @@
-import { canvasDragThreshold } from "./constants.js";
+import { canvasInteraction } from "./constants.js";
 import type {
   CanvasPoint,
   ExceededDragThresholdParameters,
@@ -22,7 +22,8 @@ export function exceededDragThreshold({
   current,
 }: ExceededDragThresholdParameters): boolean {
   return (
-    Math.hypot(current.x - start.x, current.y - start.y) >= canvasDragThreshold
+    Math.hypot(current.x - start.x, current.y - start.y) >=
+    canvasInteraction.dragThreshold
   );
 }
 

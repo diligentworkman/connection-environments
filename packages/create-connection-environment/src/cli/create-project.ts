@@ -7,11 +7,9 @@ import {
 } from "@connection-environments/shared/error";
 import { infoMessages } from "./messages.js";
 import {
-  defaultProjectVersion,
-  exampleExtensionPackage,
-  manifestFileName,
-  runtimeCliName,
-  runtimeCliVersionRange,
+  packageManifest,
+  projectDefaults,
+  runtimeCli,
 } from "./constants.js";
 import {
   ensureExtensionsList,
@@ -32,14 +30,14 @@ import { emptyDirectory } from "./utils.js";
 function createInitialManifest(packageName: string): Record<string, unknown> {
   const manifest: Record<string, unknown> = {
     name: packageName,
-    version: defaultProjectVersion,
+    version: projectDefaults.version,
     private: true,
     type: "module",
     scripts: {},
     dependencies: {
-      [runtimeCliName]: runtimeCliVersionRange,
+      [runtimeCli.name]: runtimeCli.versionRange,
     },
-    [runtimeCliName]: {
+    [runtimeCli.name]: {
       environment: {
         extensions: [],
       },
@@ -62,7 +60,7 @@ export function formatNextSteps(result: CreateProjectResult): string {
     installCommand: formatInstallCommand(result.packageManager),
     addExtensionCommand: formatAddExtensionCommand({
       packageManager: result.packageManager,
-      examplePackage: exampleExtensionPackage,
+      examplePackage: projectDefaults.exampleExtensionPackage,
     }),
     startCommand: formatStartCommand(result.packageManager),
   });
@@ -85,7 +83,7 @@ export async function createProject({
   if (!directoryAttemptResult.success) {
     return directoryAttemptResult;
   }
-  const manifestPath = resolve(projectDirectoryPath, manifestFileName);
+  const manifestPath = resolve(projectDirectoryPath, packageManifest.fileName);
   const manifestAttemptResult = await readManifest(manifestPath);
   let manifest: Record<string, unknown>;
   if (!manifestAttemptResult.success) {
