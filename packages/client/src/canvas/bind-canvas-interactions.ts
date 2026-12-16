@@ -231,7 +231,7 @@ export function bindCanvasInteractions({
   host.addEventListener("pointermove", handlePointerMove);
   host.addEventListener("pointerup", handlePointerUp);
   host.addEventListener("pointercancel", cancelActiveInteraction);
-  window.addEventListener("keydown", handleKeyDown);
+  window.addEventListener("keydown", handleKeyDown, { capture: true });
   window.addEventListener("keyup", handleKeyUp);
   window.addEventListener("blur", handleWindowBlur);
 
@@ -242,7 +242,7 @@ export function bindCanvasInteractions({
     host.removeEventListener("pointermove", handlePointerMove);
     host.removeEventListener("pointerup", handlePointerUp);
     host.removeEventListener("pointercancel", cancelActiveInteraction);
-    window.removeEventListener("keydown", handleKeyDown);
+    window.removeEventListener("keydown", handleKeyDown, { capture: true });
     window.removeEventListener("keyup", handleKeyUp);
     window.removeEventListener("blur", handleWindowBlur);
   };

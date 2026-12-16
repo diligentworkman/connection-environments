@@ -4,6 +4,16 @@
   } from "@connection-environments/core/graph-session";
   import { onMount } from "svelte";
   import {
+    createCommandRegistry,
+    createGraphCommands,
+    graphCommandIds,
+  } from "#src/commands/index";
+  import {
+    bindKeybindings,
+    defaultGraphKeybindings,
+    formatPrimaryShortcut,
+  } from "#src/keybindings/index";
+  import {
     colorScheme,
     cycleColorSchemeValue,
     syncColorSchemeAttribute,
@@ -16,6 +26,38 @@
   const graphSession = createGraphSession();
   seedPreviewNodes(graphSession);
 
+  const commandRegistry = createCommandRegistry(
+    createGraphCommands(graphSession),
+  );
+  const toolbarCommandIds = [
+    graphCommandIds.undo,
+    graphCommandIds.redo,
+    graphCommandIds.deleteSelected,
+  ] as const;
+
+  function buildToolbarItems() {
+    return toolbarCommandIds.flatMap((commandId) => {
+      const command = commandRegistry.get(commandId);
+      if (!command) {
+        return [];
+      }
+      const shortcut = formatPrimaryShortcut({
+        commandId,
+        bindings: defaultGraphKeybindings,
+      });
+
+      return [
+        {
+          id: command.id,
+          label: command.label,
+          title: shortcut ? `${command.label} (${shortcut})` : command.label,
+          enabled: command.isEnabled(),
+        },
+      ];
+    });
+  }
+
+  let toolbarItems = $state(buildToolbarItems());
   let colorSchemeState = $state(colorScheme.get());
   let extensionFrames: ReturnType<typeof ExtensionFrames>;
 
@@ -23,11 +65,25 @@
     const currentState = colorScheme.get();
     colorSchemeState = currentState;
     syncColorSchemeAttribute(currentState);
+    toolbarItems = buildToolbarItems();
 
-    return colorScheme.subscribe((nextState) => {
+    const unsubscribeColorScheme = colorScheme.subscribe((nextState) => {
       colorSchemeState = nextState;
       syncColorSchemeAttribute(nextState);
     });
+    const unsubscribeGraphSession = graphSession.subscribe(() => {
+      toolbarItems = buildToolbarItems();
+    });
+    const unbindKeybindings = bindKeybindings({
+      registry: commandRegistry,
+      bindings: defaultGraphKeybindings,
+    });
+
+    return () => {
+      unsubscribeColorScheme();
+      unsubscribeGraphSession();
+      unbindKeybindings();
+    };
   });
 
   function handleCycleTheme() {
@@ -56,6 +112,18 @@
       >
         {infoMessages.newWindowButtonText}
       </Button>
+    </FloatingBar>
+    <FloatingBar ariaLabel={infoMessages.graphControlsLabel}>
+      {#each toolbarItems as item (item.id)}
+        <Button
+          disabled={!item.enabled}
+          title={item.title}
+          ariaLabel={item.label}
+          onclick={() => commandRegistry.run(item.id)}
+        >
+          {item.label}
+        </Button>
+      {/each}
     </FloatingBar>
   </div>
   <ExtensionFrames bind:this={extensionFrames} />
