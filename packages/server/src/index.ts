@@ -57,6 +57,7 @@ export async function startServer(options: ServerOptions = {}) {
       extensions: extensionDiscoveryAttemptResult.success
         ? extensionDiscoveryAttemptResult.value.extensions
         : [],
+      developmentMode: options.developmentReload ?? false,
     },
     dependencies: { createId: randomUUID },
   });

@@ -10,7 +10,6 @@ export const canvasInteraction = {
 } as const;
 
 export const selectionOutline = {
-  color: 0x60a5fa,
   width: 2,
   padding: 2,
   group: {
@@ -26,9 +25,16 @@ export const textResolution = {
   max: 8,
 } as const;
 
+export const canvasThemeDefaults = {
+  light: {
+    accentColor: "#2563eb",
+  },
+  dark: {
+    accentColor: "#91b9ff",
+  },
+} as const;
+
 export const marqueeStyle = {
-  fillColor: 0x60a5fa,
   fillAlpha: 0.12,
-  strokeColor: 0x60a5fa,
   strokeWidth: 1,
 } as const;

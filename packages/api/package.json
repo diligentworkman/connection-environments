@@ -6,15 +6,18 @@
     "access": "public"
   },
   "type": "module",
+  "imports": {
+    "#src/*": "./dist/*.js"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
     "dev": "tsc --watch",
     "build": "tsc",
     "prepublishOnly": "pnpm run build",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "test:ui": "vitest --ui",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit && tsc -p test/tsconfig.json"
   },
   "files": [
     "dist"
@@ -24,6 +27,11 @@
       "default": "./dist/index.js",
       "types": "./dist/index.d.ts"
     }
+  },
+  "dependencies": {
+    "@connection-environments/core": "workspace:*",
+    "@connection-environments/shared": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

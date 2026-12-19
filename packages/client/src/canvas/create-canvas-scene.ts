@@ -1,13 +1,20 @@
-import type { GraphSession } from "@connection-environments/core/graph-session";
-import { attempt, type AttemptResult } from "@connection-environments/shared/error";
+import {
+  attempt,
+  type AttemptResult,
+} from "@connection-environments/shared/error";
 import { Application, Container, Graphics, Text } from "pixi.js";
-import { marqueeStyle, selectionOutline, textResolution } from "./constants.js";
+import {
+  canvasThemeDefaults,
+  marqueeStyle,
+  selectionOutline,
+  textResolution,
+} from "./constants.js";
 import { errorMessages } from "./messages.js";
 import { renderNode } from "./render-node.js";
 import type {
-  CanvasPoint,
   CanvasRect,
   CanvasScene,
+  CanvasThemePalette,
   CanvasViewport,
   NodeBoundsEntry,
   SyncCanvasGraphParameters,
@@ -23,10 +30,13 @@ export function createCanvasScene(): CanvasScene {
   const nodeLocalBounds = new Map<string, CanvasRect>();
   let currentViewport: CanvasViewport = { x: 0, y: 0, zoom: 1 };
   let currentSelectedIds: readonly string[] = [];
+  let currentTheme: CanvasThemePalette = {
+    accentColor: canvasThemeDefaults.light.accentColor,
+  };
+  let currentMarqueeRect: CanvasRect | null = null;
   let currentTextResolution = 1;
   let initialized = false;
   let disposed = false;
-
   function computeTextResolution(zoom: number): number {
     const devicePixelRatio = window.devicePixelRatio || 1;
     const target = devicePixelRatio * Math.max(1, zoom);
@@ -35,7 +45,6 @@ export function createCanvasScene(): CanvasScene {
 
     return Math.min(textResolution.max, quantized);
   }
-
   function applyTextResolution(container: Container): void {
     for (const child of container.children) {
       if (child instanceof Text) {
@@ -47,7 +56,6 @@ export function createCanvasScene(): CanvasScene {
       }
     }
   }
-
   function raiseSelectedNodes(): void {
     for (const nodeId of currentSelectedIds) {
       const container = nodeContainers.get(nodeId);
@@ -59,7 +67,6 @@ export function createCanvasScene(): CanvasScene {
       nodeContainers.set(nodeId, container);
     }
   }
-
   function drawDottedRect(rect: CanvasRect): void {
     const dash = selectionOutline.group.dashLength / currentViewport.zoom;
     const gap = selectionOutline.group.gapLength / currentViewport.zoom;
@@ -77,7 +84,6 @@ export function createCanvasScene(): CanvasScene {
       selectionLayer.moveTo(right, y).lineTo(right, nextY);
     }
   }
-
   function redrawSelection(): void {
     selectionLayer.clear();
     const selectedBounds: CanvasRect[] = [];
@@ -115,12 +121,13 @@ export function createCanvasScene(): CanvasScene {
       maxY = Math.max(maxY, bottom);
     }
     selectionLayer.stroke({
-      color: selectionOutline.color,
+      color: currentTheme.accentColor,
       width: strokeWidth,
       alpha: 1,
     });
     if (selectedBounds.length > 1) {
-      const groupPadding = selectionOutline.group.padding / currentViewport.zoom;
+      const groupPadding =
+        selectionOutline.group.padding / currentViewport.zoom;
       drawDottedRect({
         x: minX - groupPadding,
         y: minY - groupPadding,
@@ -128,13 +135,12 @@ export function createCanvasScene(): CanvasScene {
         height: maxY - minY + groupPadding * 2,
       });
       selectionLayer.stroke({
-        color: selectionOutline.color,
+        color: currentTheme.accentColor,
         width: selectionOutline.group.width / currentViewport.zoom,
         alpha: 1,
       });
     }
   }
-
   function clearNodes(): void {
     for (const container of nodeContainers.values()) {
       container.destroy({ children: true });
@@ -143,7 +149,6 @@ export function createCanvasScene(): CanvasScene {
     nodeLocalBounds.clear();
     nodesLayer.removeChildren();
   }
-
   function applyViewport(viewport: CanvasViewport): void {
     currentViewport = viewport;
     worldContainer.position.set(viewport.x, viewport.y);
@@ -157,7 +162,6 @@ export function createCanvasScene(): CanvasScene {
     }
     redrawSelection();
   }
-
   function syncGraph({
     graphSession,
     rebuildAll = false,
@@ -178,7 +182,10 @@ export function createCanvasScene(): CanvasScene {
     for (const instance of nodes) {
       const existingContainer = nodeContainers.get(instance.id);
       if (existingContainer) {
-        existingContainer.position.set(instance.position.x, instance.position.y);
+        existingContainer.position.set(
+          instance.position.x,
+          instance.position.y,
+        );
         continue;
       }
       const definition = graphSession.getDefinition(instance.definitionId);
@@ -207,9 +214,24 @@ export function createCanvasScene(): CanvasScene {
 
     return attempt.value(undefined);
   }
+  function drawMarquee(rect: CanvasRect | null): void {
+    currentMarqueeRect = rect;
+    overlayLayer.clear();
+    if (!rect || (rect.width === 0 && rect.height === 0)) {
+      return;
+    }
+    overlayLayer
+      .rect(rect.x, rect.y, rect.width, rect.height)
+      .fill({ color: currentTheme.accentColor, alpha: marqueeStyle.fillAlpha })
+      .stroke({
+        color: currentTheme.accentColor,
+        width: marqueeStyle.strokeWidth,
+        alpha: 1,
+      });
+  }
 
   return {
-    async init({ host, graphSession, initialViewport }) {
+    async init({ host, graphSession, initialViewport, initialTheme }) {
       const initAttemptResult = await attempt(async () => {
         await application.init({
           resizeTo: host,
@@ -235,6 +257,9 @@ export function createCanvasScene(): CanvasScene {
       worldContainer.addChild(selectionLayer);
       application.stage.addChild(worldContainer);
       application.stage.addChild(overlayLayer);
+      if (initialTheme) {
+        currentTheme = initialTheme;
+      }
       applyViewport(initialViewport);
       const syncAttemptResult = syncGraph({ graphSession, rebuildAll: true });
       if (!syncAttemptResult.success) {
@@ -244,17 +269,13 @@ export function createCanvasScene(): CanvasScene {
 
       return attempt.value(undefined);
     },
-
     syncGraph,
-
     syncSelection(graphSession) {
       currentSelectedIds = graphSession.getSelectedNodeIds();
       raiseSelectedNodes();
       redrawSelection();
     },
-
     applyViewport,
-
     setNodePreviewPositions(positions) {
       for (const [nodeId, position] of positions) {
         const container = nodeContainers.get(nodeId);
@@ -264,7 +285,6 @@ export function createCanvasScene(): CanvasScene {
       }
       redrawSelection();
     },
-
     getNodeBoundsEntries() {
       const entries: NodeBoundsEntry[] = [];
       for (const [nodeId, container] of nodeContainers) {
@@ -285,22 +305,14 @@ export function createCanvasScene(): CanvasScene {
 
       return entries;
     },
-
-    drawMarquee(rect) {
-      overlayLayer.clear();
-      if (!rect || (rect.width === 0 && rect.height === 0)) {
-        return;
+    drawMarquee,
+    setTheme(palette) {
+      currentTheme = palette;
+      redrawSelection();
+      if (currentMarqueeRect) {
+        drawMarquee(currentMarqueeRect);
       }
-      overlayLayer
-        .rect(rect.x, rect.y, rect.width, rect.height)
-        .fill({ color: marqueeStyle.fillColor, alpha: marqueeStyle.fillAlpha })
-        .stroke({
-          color: marqueeStyle.strokeColor,
-          width: marqueeStyle.strokeWidth,
-          alpha: 1,
-        });
     },
-
     destroy() {
       disposed = true;
       if (initialized) {

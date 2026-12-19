@@ -11,7 +11,10 @@ export const createRuntimeRegistry = defineOperation(
     input,
     dependencies,
   }: CreateRuntimeRegistryParameters): RuntimeRegistry => {
-    const appHostname = `${runtimeHostnames.appPrefix}${dependencies.createId()}${runtimeHostnames.loopbackSuffix}`;
+    const appId = input.developmentMode
+      ? runtimeHostnames.developmentAppId
+      : dependencies.createId();
+    const appHostname = `${runtimeHostnames.appPrefix}${appId}${runtimeHostnames.loopbackSuffix}`;
     const extensions = input.extensions.map((extension) => {
       const runtimeId = dependencies.createId();
 

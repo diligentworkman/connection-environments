@@ -14,6 +14,7 @@ export type RuntimeRegistry = {
 export type CreateRuntimeRegistryParameters = {
   input: {
     extensions: Array<ResolvedExtension>;
+    developmentMode?: boolean;
   };
   dependencies: {
     createId(): string;

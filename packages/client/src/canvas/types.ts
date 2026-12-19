@@ -1,6 +1,7 @@
 import type { NodeDefinition, NodeInstance } from "@connection-environments/core/graph";
 import type { GraphSession } from "@connection-environments/core/graph-session";
 import type { AttemptResult } from "@connection-environments/shared/error";
+import type { ColorSource } from "pixi.js";
 
 export type RenderNodeParameters = {
   definition: NodeDefinition;
@@ -63,10 +64,15 @@ export type CanvasCursorState = {
   isPanning: boolean;
 };
 
+export type CanvasThemePalette = {
+  accentColor: ColorSource;
+};
+
 export type InitCanvasSceneParameters = {
   host: HTMLElement;
   graphSession: GraphSession;
   initialViewport: CanvasViewport;
+  initialTheme?: CanvasThemePalette;
 };
 
 export type SyncCanvasGraphParameters = {
@@ -82,6 +88,7 @@ export type CanvasScene = {
   setNodePreviewPositions: (positions: ReadonlyMap<string, CanvasPoint>) => void;
   getNodeBoundsEntries: () => NodeBoundsEntry[];
   drawMarquee: (rect: CanvasRect | null) => void;
+  setTheme: (palette: CanvasThemePalette) => void;
   destroy: () => void;
 };
 

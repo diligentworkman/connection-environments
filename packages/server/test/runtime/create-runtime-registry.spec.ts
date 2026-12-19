@@ -29,7 +29,10 @@ describe("createRuntimeRegistry", () => {
       input: { extensions: [] },
       dependencies: { createId },
     });
-    expect(registry).toEqual({ appHostname: "app-app-id.localhost", extensions: [] });
+    expect(registry).toEqual({
+      appHostname: "connection-environment-app-id.localhost",
+      extensions: [],
+    });
     expect(createId).toHaveBeenCalledTimes(1);
   });
   it("assigns separate IDs and hostnames while retaining extension order and metadata", () => {
@@ -46,7 +49,7 @@ describe("createRuntimeRegistry", () => {
       dependencies: { createId },
     });
     expect(registry).toEqual({
-      appHostname: "app-app-id.localhost",
+      appHostname: "connection-environment-app-id.localhost",
       extensions: [
         {
           ...extensions[0],
@@ -74,6 +77,18 @@ describe("createRuntimeRegistry", () => {
       dependencies: { createId: () => "test-id" },
     });
     expect(registry.extensions[0]?.entryUrlPath).toBe(entryUrlPath);
+  });
+  it("uses the fixed dev app hostname in development mode while keeping fresh extension IDs", () => {
+    const createId = vi.fn(() => "ext-id");
+    const extension = resolvedExtension();
+    const registry = createRuntimeRegistry({
+      input: { extensions: [extension], developmentMode: true },
+      dependencies: { createId },
+    });
+    expect(registry.appHostname).toBe("connection-environment-dev.localhost");
+    expect(registry.extensions[0]?.runtimeId).toBe("ext-id");
+    expect(registry.extensions[0]?.hostname).toBe("ext-ext-id.localhost");
+    expect(createId).toHaveBeenCalledTimes(1);
   });
   it("requests fresh app and extension IDs whenever registry is rebuilt", () => {
     let nextId = 0;

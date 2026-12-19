@@ -1,27 +1,37 @@
 <script lang="ts">
+  import type { ThemeMode } from "@connection-environments/core/extension-protocol";
   import type { GraphSession } from "@connection-environments/core/graph-session";
   import { onMount } from "svelte";
   import { Alert } from "#src/ui/index";
   import { bindCanvasInteractions } from "./bind-canvas-interactions.js";
   import { createCanvasScene } from "./create-canvas-scene.js";
-  import type { CanvasCursorState } from "./types.js";
+  import type { CanvasCursorState, CanvasScene } from "./types.js";
+  import { resolveCanvasThemePalette } from "./utils.js";
   import { createDefaultViewport } from "./viewport.js";
 
   type Props = {
     graphSession: GraphSession;
+    themeMode: ThemeMode;
   };
 
-  let { graphSession }: Props = $props();
+  let { graphSession, themeMode }: Props = $props();
 
   let canvasHost: HTMLDivElement;
+  let activeScene: CanvasScene | null = null;
   let initializationError = $state<string | null>(null);
   let cursorState = $state<CanvasCursorState>({
     isSpacePressed: false,
     isPanning: false,
   });
 
+  $effect(() => {
+    const palette = resolveCanvasThemePalette(themeMode);
+    activeScene?.setTheme(palette);
+  });
+
   onMount(() => {
     const scene = createCanvasScene();
+    activeScene = scene;
     const initialViewport = createDefaultViewport();
     let sceneReady = false;
 
@@ -58,6 +68,7 @@
         host: canvasHost,
         graphSession,
         initialViewport,
+        initialTheme: resolveCanvasThemePalette(themeMode),
       });
       if (!initAttemptResult.success) {
         initializationError = initAttemptResult.error.message;
@@ -69,6 +80,7 @@
     void initialize();
 
     return () => {
+      activeScene = null;
       unsubscribeSession();
       unbindInteractions();
       scene.destroy();

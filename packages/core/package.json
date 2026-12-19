@@ -32,10 +32,15 @@
     "./graph-session": {
       "types": "./dist/graph-session/index.d.ts",
       "import": "./dist/graph-session/index.js"
+    },
+    "./extension-protocol": {
+      "types": "./dist/extension-protocol/index.d.ts",
+      "import": "./dist/extension-protocol/index.js"
     }
   },
   "dependencies": {
-    "@connection-environments/shared": "workspace:*"
+    "@connection-environments/shared": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

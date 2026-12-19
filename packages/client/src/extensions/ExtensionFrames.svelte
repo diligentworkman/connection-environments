@@ -1,6 +1,13 @@
 <script lang="ts">
+  import type { ThemeMode } from "@connection-environments/core/extension-protocol";
+  import type { GraphSession } from "@connection-environments/core/graph-session";
   import { bindDrag, dragThreshold } from "@ui-sdk/core";
   import { onMount } from "svelte";
+  import type { Action } from "svelte/action";
+  import {
+    createExtensionHostBridge,
+    type ExtensionHostBridge,
+  } from "#src/extension-bridge/index";
   import { infoMessages } from "./messages.js";
   import { Alert, Panel } from "#src/ui/index";
   import { extensionIframeSandbox } from "./constants.js";
@@ -17,6 +24,7 @@
   } from "./tab-actions.js";
   import type {
     ExtensionDescriptor,
+    ExtensionFrameTab,
     ExtensionRegistryLoadReport,
     ExtensionTab,
     ExtensionWindow,
@@ -35,6 +43,64 @@
     x: number;
     y: number;
     targetWindowId: string | null;
+  };
+
+  type Props = {
+    graphSession: GraphSession;
+    themeMode: ThemeMode;
+  };
+
+  let { graphSession, themeMode }: Props = $props();
+
+  let hostBridge: ExtensionHostBridge | undefined;
+
+  function getHostBridge(): ExtensionHostBridge {
+    if (!hostBridge) {
+      hostBridge = createExtensionHostBridge({
+        graphSession,
+        initialTheme: themeMode,
+      });
+    }
+
+    return hostBridge;
+  }
+
+  $effect(() => {
+    const nextTheme = themeMode;
+    hostBridge?.setTheme(nextTheme);
+  });
+
+  const attachExtensionBridge: Action<HTMLIFrameElement, ExtensionFrameTab> = (
+    iframe,
+    initialTab,
+  ) => {
+    let activeTab = initialTab;
+    let detach = getHostBridge().attachFrame({
+      iframe,
+      extensionId: activeTab.packageName,
+      expectedOrigin: new URL(activeTab.entryUrl).origin,
+    });
+
+    return {
+      update(nextTab) {
+        if (
+          nextTab.packageName === activeTab.packageName &&
+          nextTab.entryUrl === activeTab.entryUrl
+        ) {
+          return;
+        }
+        activeTab = nextTab;
+        detach();
+        detach = getHostBridge().attachFrame({
+          iframe,
+          extensionId: nextTab.packageName,
+          expectedOrigin: new URL(nextTab.entryUrl).origin,
+        });
+      },
+      destroy() {
+        detach();
+      },
+    };
   };
 
   const baseWindowZIndex = 1;
@@ -242,6 +308,8 @@
       disposed = true;
       abortController.abort();
       stopTabDrag?.();
+      hostBridge?.destroy();
+      hostBridge = undefined;
     };
   });
 </script>
@@ -299,6 +367,7 @@
       {#each windowItem.tabs as tab (tab.id)}
         {#if tab.kind === "extension"}
           <iframe
+            use:attachExtensionBridge={tab}
             class={[
               "min-h-0 w-full flex-1 border-none bg-canvas",
               tab.id !== windowItem.activeTabId && "hidden",

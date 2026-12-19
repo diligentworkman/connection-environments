@@ -1,5 +1,6 @@
 export const runtimeHostnames = {
-  appPrefix: "app-",
+  appPrefix: "connection-environment-",
+  developmentAppId: "dev",
   extensionPrefix: "ext-",
   loopbackSuffix: ".localhost",
 } as const;

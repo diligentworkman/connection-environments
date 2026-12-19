@@ -16,15 +16,15 @@
   import {
     colorScheme,
     cycleColorSchemeValue,
+    resolveThemeMode,
     syncColorSchemeAttribute,
   } from "#src/theme/index";
-  import { GraphCanvas, seedPreviewNodes } from "./canvas/index.js";
+  import { GraphCanvas } from "./canvas/index.js";
   import { ExtensionFrames } from "./extensions/index.js";
   import { infoMessages } from "./messages.js";
   import { Button, FloatingBar } from "./ui/index.js";
 
   const graphSession = createGraphSession();
-  seedPreviewNodes(graphSession);
 
   const commandRegistry = createCommandRegistry(
     createGraphCommands(graphSession),
@@ -59,6 +59,7 @@
 
   let toolbarItems = $state(buildToolbarItems());
   let colorSchemeState = $state(colorScheme.get());
+  const themeMode = $derived(resolveThemeMode(colorSchemeState));
   let extensionFrames: ReturnType<typeof ExtensionFrames>;
 
   onMount(() => {
@@ -95,7 +96,7 @@
   aria-label={infoMessages.workspaceLabel}
   class="fixed inset-0 bg-canvas text-left"
 >
-  <GraphCanvas {graphSession} />
+  <GraphCanvas {graphSession} {themeMode} />
   <div
     class="pointer-events-none fixed top-lg left-lg z-40 flex items-center gap-sm"
   >
@@ -126,5 +127,5 @@
       {/each}
     </FloatingBar>
   </div>
-  <ExtensionFrames bind:this={extensionFrames} />
+  <ExtensionFrames bind:this={extensionFrames} {graphSession} {themeMode} />
 </main>
