@@ -19,6 +19,10 @@
     "./host-protocol": {
       "types": "./dist/host-protocol/index.d.ts",
       "import": "./dist/host-protocol/index.js"
+    },
+    "./signals": {
+      "types": "./dist/signals/index.d.ts",
+      "import": "./dist/signals/index.js"
     }
   },
   "imports": {
